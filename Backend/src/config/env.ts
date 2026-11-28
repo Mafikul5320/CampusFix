@@ -5,14 +5,18 @@ import AppError from '../app/Error/AppError';
 dotenv.config();
 
 interface Dotenv {
-    DATABASE_URL: string
-    PORT: string
+    DATABASE_URL: string,
+    PORT: string,
+    BETTER_AUTH_SECRET: string,
+    BETTER_AUTH_URL: string
 }
 
 const LoadEnv = (): Dotenv => {
     const requireEnv = [
         "DATABASE_URL",
         "PORT",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
 
     ]
     requireEnv.forEach((variable) => {
@@ -27,7 +31,9 @@ const LoadEnv = (): Dotenv => {
 
     return {
         DATABASE_URL: process.env.DATABASE_URL as string,
-        PORT: process.env.PORT as string
+        PORT: process.env.PORT as string,
+        BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET as string,
+        BETTER_AUTH_URL: process.env.BETTER_AUTH_URL as string,
 
     }
 }

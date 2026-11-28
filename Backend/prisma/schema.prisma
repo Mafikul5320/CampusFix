@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -6,4 +5,197 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  USER  
+  STAFF  
+  ADMIN  
+}
+
+enum TicketCategory {
+  ELECTRICAL
+  IT_SUPPORT
+  PLUMBING
+  CLEANING
+  FURNITURE
+  MULTIMEDIA
+  HVAC   
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+
+model User {
+  id            String   @id
+  name          String
+  email         String
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  universityId  String?  @unique
+  phone         String?
+  department    String?  
+  designation   String?  
+  role          Role     @default(USER)
+  isActive      Boolean  @default(true)
+
+  sessions      Session[]
+  accounts      Account[]
+
+  reportedTickets Ticket[]        @relation("ReportedTickets")
+  assignedTickets Ticket[]        @relation("AssignedTickets")
+  comments        Comment[]
+  statusChanges   TicketHistory[]
+
+  @@unique([email])
+  @@index([role, department])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+
+model Ticket {
+  id                  String         @id @default(uuid())
+  ticketCode          String         @unique 
+  title               String
+  description         String         @db.Text
+  category            TicketCategory
+  priority            Priority       @default(MEDIUM)
+  status              TicketStatus   @default(OPEN)
+
+  building            String        
+  floor               String         
+  roomNumber          String       
+
+  attachmentUrls      String[]       @default([])
+  resolutionNote      String?        @db.Text
+  resolutionProofUrls String[]       @default([])
+  rejectionReason     String?        @db.Text
+  rating              Int?        
+  feedback            String?        @db.Text
+
+  
+  reporterId          String
+  assignedStaffId     String?
+
+  assignedAt          DateTime?
+  resolvedAt          DateTime?
+  closedAt            DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+
+  reporter            User           @relation("ReportedTickets", fields: [reporterId], references: [id], onDelete: Restrict)
+  assignedStaff       User?          @relation("AssignedTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  comments            Comment[]
+  history             TicketHistory[]
+
+  @@index([status, priority])
+  @@index([category])
+  @@index([reporterId])
+  @@index([assignedStaffId])
+  @@index([createdAt(sort: Desc)])
+  @@map("ticket")
+}
+
+model Comment {
+  id            String   @id @default(uuid())
+  ticketId      String
+  authorId      String
+  message       String   @db.Text
+  attachmentUrl String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  ticket        Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("comment")
+}
+
+model TicketHistory {
+  id          String        @id @default(uuid())
+  ticketId    String
+  changedById String
+  oldStatus   TicketStatus?
+  newStatus   TicketStatus
+  note        String?       @db.Text
+
+  createdAt   DateTime      @default(now())
+
+  ticket      Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  changedBy   User          @relation(fields: [changedById], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_history")
 }

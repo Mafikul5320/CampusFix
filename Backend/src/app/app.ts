@@ -1,6 +1,8 @@
 import express, { Application } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth";
 import { indexRouters } from "./modules/Router/index.route";
 
 const app: Application = express();
@@ -25,6 +27,8 @@ app.set("trust proxy", 1);
 //   }),
 // );
 
+app.all("/api/v1/auth/*splat", toNodeHandler(auth));
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -33,7 +37,6 @@ app.get("/", (req, res) => {
   res.send("C A M P U S  --  F I X  running...");
 });
 
-// app.all("/api/v1/auth/*splat", toNodeHandler(auth));
 app.use("/api/v1", indexRouters);
 
 // app.use(NotFound);
