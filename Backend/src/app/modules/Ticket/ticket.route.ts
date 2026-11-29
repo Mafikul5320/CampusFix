@@ -14,6 +14,8 @@ router.post(
     TicketControllers.createTicket,
 );
 
+router.get("/public", TicketControllers.getPublicTickets);
+
 router.get(
     "/",
     middleware(Role.USER, Role.STAFF, Role.ADMIN),

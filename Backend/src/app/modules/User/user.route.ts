@@ -17,4 +17,8 @@ router.post(
     UserControllers.SignIn,
 );
 
+router.post("/signout", UserControllers.SignOut);
+
+router.get("/me", UserControllers.GetMe);
+
 export const UserRoutes = router;

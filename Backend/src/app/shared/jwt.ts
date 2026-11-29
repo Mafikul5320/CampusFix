@@ -1,4 +1,4 @@
-import { Response } from "express";
+import { CookieOptions, Response } from "express";
 import { signJWT, verifyJWT } from "better-auth/crypto";
 import { EnvVars } from "../../config/env";
 
@@ -9,6 +9,13 @@ export interface IJwtPayload {
 }
 
 const DEFAULT_EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60; // 7 days
+
+const getAuthCookieOptions = (): CookieOptions => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+});
 
 export const generateToken = async (
     payload: IJwtPayload,
@@ -27,9 +34,28 @@ export const verifyToken = async (
 
 export const setAuthCookie = (res: Response, token: string): void => {
     res.cookie("accessToken", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        ...getAuthCookieOptions(),
         maxAge: DEFAULT_EXPIRES_IN_SECONDS * 1000,
+    });
+};
+
+export const clearAuthCookie = (res: Response): void => {
+    res.clearCookie("accessToken", getAuthCookieOptions());
+};
+
+/**
+ * Forward Set-Cookie headers returned by Better Auth API calls onto the Express response.
+ */
+export const forwardAuthCookies = (res: Response, headers?: Headers | null): void => {
+    if (!headers) return;
+    const cookies =
+        typeof headers.getSetCookie === "function"
+            ? headers.getSetCookie()
+            : headers.get("set-cookie")
+              ? [headers.get("set-cookie") as string]
+              : [];
+
+    cookies.forEach((cookie) => {
+        res.append("Set-Cookie", cookie);
     });
 };

@@ -5,7 +5,7 @@ import AppError from "../../Error/AppError";
 import { IQueryParams } from "../../interface/query.interface";
 import { prisma } from "../../lib/prisma";
 import { IJwtPayload } from "../../shared/jwt";
-import { safeUserSelect } from "../../shared/prismaSelects";
+import { publicTicketUserSelect, safeUserSelect } from "../../shared/prismaSelects";
 import { QueryBuilder } from "../../shared/QueryBuilder";
 import { assertTicketAccess } from "../../shared/ticketAccess";
 import {
@@ -47,15 +47,11 @@ const createTicket = async (payload: ICreateTicketPayload, userId: string) => {
   });
 };
 
-const getTickets = async (query: IListTicketsQuery, user: IJwtPayload) => {
-  const roleFilter: Prisma.TicketWhereInput = {};
-
-  if (user.role === Role.USER) {
-    roleFilter.reporterId = user.userId;
-  } else if (user.role === Role.STAFF) {
-    roleFilter.assignedStaffId = user.userId;
-  }
-
+const executeTicketListQuery = async (
+  query: IListTicketsQuery,
+  baseWhere: Prisma.TicketWhereInput,
+  userSelect: Prisma.UserSelect
+) => {
   const queryBuilder = new QueryBuilder(prisma.ticket, query as IQueryParams, {
     searchableFields: ["ticketCode", "title", "building", "roomNumber"],
     filterableFields: [
@@ -69,20 +65,35 @@ const getTickets = async (query: IListTicketsQuery, user: IJwtPayload) => {
     ],
     numericFields: ["rating"],
   })
-    .where(roleFilter)
+    .where(baseWhere)
     .search()
     .filter()
     .sort()
     .paginate()
     .fields()
     .include({
-      reporter: { select: safeUserSelect },
-      assignedStaff: { select: safeUserSelect },
+      reporter: { select: userSelect },
+      assignedStaff: { select: userSelect },
     });
 
   const { data: tickets, meta } = await queryBuilder.execute();
-
   return { tickets, meta };
+};
+
+const getPublicTickets = async (query: IListTicketsQuery) => {
+  return executeTicketListQuery(query, {}, publicTicketUserSelect);
+};
+
+const getTickets = async (query: IListTicketsQuery, user: IJwtPayload) => {
+  const roleFilter: Prisma.TicketWhereInput = {};
+
+  if (user.role === Role.USER) {
+    roleFilter.reporterId = user.userId;
+  } else if (user.role === Role.STAFF) {
+    roleFilter.assignedStaffId = user.userId;
+  }
+
+  return executeTicketListQuery(query, roleFilter, safeUserSelect);
 };
 
 const getTicketById = async (ticketId: string, user: IJwtPayload) => {
@@ -291,6 +302,7 @@ const verifyTicket = async (
 
 export const TicketServices = {
   createTicket,
+  getPublicTickets,
   getTickets,
   getTicketById,
   assignTicket,

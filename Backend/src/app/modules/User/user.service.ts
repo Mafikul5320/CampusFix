@@ -1,50 +1,101 @@
+import { Request } from "express";
+import { fromNodeHeaders } from "better-auth/node";
 import status from "http-status";
 import AppError from "../../Error/AppError";
 import { auth } from "../../lib/auth";
+import { prisma } from "../../lib/prisma";
+import { resolveAuthenticatedUser } from "../../middleware/middleware";
 import { generateToken } from "../../shared/jwt";
+import { safeUserSelect } from "../../shared/prismaSelects";
 import { ISignInPayload, ISignUpPayload } from "./user.validation";
 
-const signUpService = async (payload: ISignUpPayload) => {
-    const result = await auth.api.signUpEmail({
+const signUpService = async (payload: ISignUpPayload, req: Request) => {
+    const { response, headers } = await auth.api.signUpEmail({
         body: payload,
+        headers: fromNodeHeaders(req.headers),
+        returnHeaders: true,
     });
 
     const accessToken = await generateToken({
-        userId: result.user.id,
-        email: result.user.email,
-        role: result.user.role || "USER",
+        userId: response.user.id,
+        email: response.user.email,
+        role: response.user.role || "USER",
     });
 
     return {
-        user: result.user,
-        token: result.token,
+        user: response.user,
+        token: response.token,
         accessToken,
+        headers,
     };
 };
 
-const signInService = async (payload: ISignInPayload) => {
-    const result = await auth.api.signInEmail({
+const signInService = async (payload: ISignInPayload, req: Request) => {
+    const { response, headers } = await auth.api.signInEmail({
         body: payload,
+        headers: fromNodeHeaders(req.headers),
+        returnHeaders: true,
     });
 
-    if (result.user.isActive === false) {
+    if (response.user.isActive === false) {
+        if (response.token) {
+            await prisma.session.deleteMany({ where: { token: response.token } }).catch(() => undefined);
+        }
         throw new AppError(status.FORBIDDEN, "Your account has been deactivated");
     }
 
     const accessToken = await generateToken({
-        userId: result.user.id,
-        email: result.user.email,
-        role: result.user.role || "USER",
+        userId: response.user.id,
+        email: response.user.email,
+        role: response.user.role || "USER",
     });
 
     return {
-        user: result.user,
-        token: result.token,
+        user: response.user,
+        token: response.token,
         accessToken,
+        headers,
     };
+};
+
+const signOutService = async (req: Request) => {
+    const result = await auth.api
+        .signOut({
+            headers: fromNodeHeaders(req.headers),
+            returnHeaders: true,
+        })
+        .catch(() => null);
+
+    return {
+        headers: result?.headers ?? null,
+    };
+};
+
+const getMeService = async (req: Request) => {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const user = await prisma.user.findUnique({
+        where: { id: authUser.userId },
+        select: {
+            ...safeUserSelect,
+            isActive: true,
+        },
+    });
+
+    if (!user || !user.isActive) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const { isActive: _isActive, ...safeUser } = user;
+    return safeUser;
 };
 
 export const UserServices = {
     signUpService,
     signInService,
+    signOutService,
+    getMeService,
 };

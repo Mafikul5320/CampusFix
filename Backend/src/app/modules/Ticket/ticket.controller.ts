@@ -17,19 +17,34 @@ const createTicket = cashAsync(async (req: Request, res: Response) => {
     });
 });
 
-const getTickets = cashAsync(async (req: Request, res: Response) => {
-    const parsedQuery = TicketValidation.listTicketsQuerySchema.safeParse(req.query);
+const parseTicketsQuery = (query: Request["query"]) => {
+    const parsedQuery = TicketValidation.listTicketsQuerySchema.safeParse(query);
     if (!parsedQuery.success) {
         const message = parsedQuery.error.issues
             .map((issue) => `${issue.path.join(".") || "query"}: ${issue.message}`)
             .join(", ");
         throw new AppError(status.BAD_REQUEST, message);
     }
+    return parsedQuery.data;
+};
 
-    const { tickets, meta } = await TicketServices.getTickets(
-        parsedQuery.data,
-        req.user!,
-    );
+const getPublicTickets = cashAsync(async (req: Request, res: Response) => {
+    const query = parseTicketsQuery(req.query);
+    const { tickets, meta } = await TicketServices.getPublicTickets(query);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Public tickets retrieved successfully",
+        data: tickets,
+        meta,
+    });
+});
+
+const getTickets = cashAsync(async (req: Request, res: Response) => {
+    const query = parseTicketsQuery(req.query);
+
+    const { tickets, meta } = await TicketServices.getTickets(query, req.user!);
 
     sendResponse(res, {
         httpStatusCode: status.OK,
@@ -102,6 +117,7 @@ const verifyTicket = cashAsync(async (req: Request, res: Response) => {
 
 export const TicketControllers = {
     createTicket,
+    getPublicTickets,
     getTickets,
     getTicketById,
     assignTicket,

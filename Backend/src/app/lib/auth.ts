@@ -3,12 +3,26 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { EnvVars } from "../../config/env";
 import { prisma } from "./prisma";
 
+const backendUrl = EnvVars.BACKEND_URL || `http://localhost:${EnvVars.PORT || 5000}`;
+const trustedOrigins = Array.from(
+    new Set(
+        [
+            EnvVars.FRONTEND_URL,
+            EnvVars.BETTER_AUTH_URL,
+            "http://localhost:3000",
+            backendUrl,
+        ].filter(Boolean) as string[],
+    ),
+);
+
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
         provider: "postgresql",
     }),
     secret: EnvVars.BETTER_AUTH_SECRET,
-    baseURL: EnvVars.BETTER_AUTH_URL,
+    baseURL: backendUrl,
+    basePath: "/api/v1/auth",
+    trustedOrigins,
     emailAndPassword: {
         enabled: true,
     },

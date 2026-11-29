@@ -11,3 +11,11 @@ export const safeUserSelect = {
     designation: true,
     role: true,
 } satisfies Prisma.UserSelect;
+
+export const publicTicketUserSelect = {
+    id: true,
+    name: true,
+    department: true,
+    designation: true,
+    role: true,
+} satisfies Prisma.UserSelect;
