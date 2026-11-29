@@ -5,6 +5,7 @@ import {
   IAuthUser,
   ILoginPayload,
   IRegisterPayload,
+  IUpdateProfilePayload,
 } from "@/types/auth";
 
 const API_BASE_URL =
@@ -104,5 +105,22 @@ export const authClientService = {
 
     const json = (await res.json()) as IApiResponse<{ user: IAuthUser }>;
     return json.data?.user ?? null;
+  },
+
+  async updateProfile(payload: IUpdateProfilePayload): Promise<IAuthUser> {
+    const res = await fetch(`${API_BASE_URL}/api/v1/users/me`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const message = await parseErrorMessage(res, "Failed to update profile");
+      throw new Error(message);
+    }
+
+    const json = (await res.json()) as IApiResponse<{ user: IAuthUser }>;
+    return json.data.user;
   },
 };

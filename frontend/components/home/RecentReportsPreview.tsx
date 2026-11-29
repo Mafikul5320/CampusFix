@@ -498,7 +498,12 @@ export default function RecentReportsPreview() {
                             {t.title}
                           </p>
                           <p className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap">
-                            <span className="font-extrabold text-indigo-600">#{t.ticketCode}</span>
+                            <Link
+                              href={`/track?code=${encodeURIComponent(t.ticketCode)}`}
+                              className="font-extrabold text-indigo-600 hover:underline"
+                            >
+                              #{t.ticketCode}
+                            </Link>
                             <span className="w-1 h-1 rounded-full bg-slate-300" />
                             {catInfo.icon}
                             {catInfo.label}

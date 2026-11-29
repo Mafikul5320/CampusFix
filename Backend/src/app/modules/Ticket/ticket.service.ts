@@ -84,6 +84,160 @@ const getPublicTickets = async (query: IListTicketsQuery) => {
   return executeTicketListQuery(query, {}, publicTicketUserSelect);
 };
 
+const getPublicStats = async () => {
+  const [statusGroups, categoryGroups, ratingAgg, resolvedDurations, buildingTickets] =
+    await Promise.all([
+      prisma.ticket.groupBy({
+        by: ["status"],
+        _count: { status: true },
+      }),
+      prisma.ticket.groupBy({
+        by: ["category"],
+        _count: { category: true },
+      }),
+      prisma.ticket.aggregate({
+        where: { rating: { not: null } },
+        _avg: { rating: true },
+        _count: { rating: true },
+      }),
+      prisma.ticket.findMany({
+        where: { resolvedAt: { not: null } },
+        select: { createdAt: true, resolvedAt: true },
+      }),
+      prisma.ticket.findMany({
+        select: { building: true, status: true },
+      }),
+    ]);
+
+  let totalTickets = 0;
+  let resolvedCount = 0;
+  let activeCount = 0;
+  let openCount = 0;
+
+  for (const item of statusGroups) {
+    const count = item._count.status;
+    totalTickets += count;
+    if (item.status === TicketStatus.RESOLVED || item.status === TicketStatus.CLOSED) {
+      resolvedCount += count;
+    } else if (
+      item.status === TicketStatus.ASSIGNED ||
+      item.status === TicketStatus.IN_PROGRESS
+    ) {
+      activeCount += count;
+    } else {
+      openCount += count;
+    }
+  }
+
+  const resolutionRate =
+    totalTickets > 0 ? Math.round((resolvedCount / totalTickets) * 100) : 0;
+
+  const averageRating =
+    ratingAgg._avg.rating !== null
+      ? Number(ratingAgg._avg.rating.toFixed(1))
+      : null;
+
+  const ratedCount = ratingAgg._count.rating;
+
+  let avgResolutionHours: number | null = null;
+  if (resolvedDurations.length > 0) {
+    const totalHours = resolvedDurations.reduce((sum, item) => {
+      if (!item.resolvedAt) return sum;
+      const diffMs = Math.max(0, item.resolvedAt.getTime() - item.createdAt.getTime());
+      return sum + diffMs / (1000 * 60 * 60);
+    }, 0);
+    avgResolutionHours = Number((totalHours / resolvedDurations.length).toFixed(1));
+  }
+
+  const buildingMap = new Map<string, { total: number; resolved: number }>();
+  for (const t of buildingTickets) {
+    const key = t.building.trim() || "Campus";
+    const entry = buildingMap.get(key) ?? { total: 0, resolved: 0 };
+    entry.total += 1;
+    if (t.status === TicketStatus.RESOLVED || t.status === TicketStatus.CLOSED) {
+      entry.resolved += 1;
+    }
+    buildingMap.set(key, entry);
+  }
+
+  const buildingStats = Array.from(buildingMap.entries())
+    .map(([building, stats]) => ({
+      building,
+      total: stats.total,
+      resolved: stats.resolved,
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 6);
+
+  const categoryStats = categoryGroups
+    .map((c) => ({
+      category: c.category,
+      count: c._count.category,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    totalTickets,
+    resolvedCount,
+    activeCount,
+    openCount,
+    resolutionRate,
+    averageRating,
+    ratedCount,
+    avgResolutionHours,
+    buildingStats,
+    categoryStats,
+  };
+};
+
+const trackPublicTicket = async (rawCode: string) => {
+  const normalizedCode = rawCode.trim().replace(/^#/, "").toUpperCase();
+  if (!normalizedCode) {
+    throw new AppError(status.BAD_REQUEST, "Ticket code is required");
+  }
+
+  const ticket = await prisma.ticket.findUnique({
+    where: { ticketCode: normalizedCode },
+    select: {
+      id: true,
+      ticketCode: true,
+      title: true,
+      description: true,
+      category: true,
+      priority: true,
+      status: true,
+      building: true,
+      floor: true,
+      roomNumber: true,
+      rating: true,
+      createdAt: true,
+      updatedAt: true,
+      assignedAt: true,
+      resolvedAt: true,
+      closedAt: true,
+      reporter: { select: publicTicketUserSelect },
+      assignedStaff: { select: publicTicketUserSelect },
+      history: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          oldStatus: true,
+          newStatus: true,
+          note: true,
+          createdAt: true,
+          changedBy: { select: publicTicketUserSelect },
+        },
+      },
+    },
+  });
+
+  if (!ticket) {
+    throw new AppError(status.NOT_FOUND, `Ticket #${normalizedCode} not found`);
+  }
+
+  return ticket;
+};
+
 const getTickets = async (query: IListTicketsQuery, user: IJwtPayload) => {
   const roleFilter: Prisma.TicketWhereInput = {};
 
@@ -303,6 +457,8 @@ const verifyTicket = async (
 export const TicketServices = {
   createTicket,
   getPublicTickets,
+  getPublicStats,
+  trackPublicTicket,
   getTickets,
   getTicketById,
   assignTicket,

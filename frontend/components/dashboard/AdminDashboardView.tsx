@@ -1,0 +1,385 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2, Ticket, UserCheck } from "lucide-react";
+import AdminAnalyticsSection from "@/components/dashboard/AdminAnalyticsSection";
+import AdminUsersSection from "@/components/dashboard/AdminUsersSection";
+import { DashboardTab } from "@/components/dashboard/Sidebar";
+import { useAdminAnalyticsQuery, useAdminUsersQuery } from "@/hooks/useAdmin";
+import { useAssignTicketMutation, useTicketsQuery } from "@/hooks/useTickets";
+import {
+  CATEGORY_LABEL,
+  formatTicketLocation,
+  PRIORITY_BADGE,
+  STATUS_BADGE,
+  TICKET_CATEGORIES,
+  TICKET_PRIORITIES,
+} from "@/lib/validations/ticket.schema";
+import {
+  TicketCategory,
+  TicketPriority,
+  TicketStatus,
+} from "@/types/ticket";
+
+interface AdminDashboardViewProps {
+  currentAdminId: string;
+  activeTab: DashboardTab;
+  debouncedSearch: string;
+  onSelectTicket: (ticketId: string) => void;
+}
+
+const ASSIGNABLE_STATUSES = new Set<TicketStatus>(["OPEN", "REOPENED", "ASSIGNED"]);
+
+export default function AdminDashboardView({
+  currentAdminId,
+  activeTab,
+  debouncedSearch,
+  onSelectTicket,
+}: AdminDashboardViewProps) {
+  const [statusFilter, setStatusFilter] = useState<TicketStatus | "">("");
+  const [categoryFilter, setCategoryFilter] = useState<TicketCategory | "">("");
+  const [selectedTicketId, setSelectedTicketId] = useState<string>("");
+  const [selectedStaffId, setSelectedStaffId] = useState<string>("");
+  const [overridePriority, setOverridePriority] = useState<TicketPriority | "">("");
+
+  const analyticsQuery = useAdminAnalyticsQuery(activeTab === "overview");
+  const ticketsQuery = useTicketsQuery({
+    status: statusFilter,
+    category: categoryFilter,
+    search: debouncedSearch,
+    limit: 25,
+  });
+  const staffQuery = useAdminUsersQuery(
+    { role: "STAFF", isActive: "true", limit: 50 },
+    activeTab !== "users"
+  );
+  const assignMutation = useAssignTicketMutation();
+
+  const tickets = ticketsQuery.data?.tickets ?? [];
+  const staffList = staffQuery.data?.users ?? [];
+
+  const assignableTickets = tickets.filter((t) =>
+    ASSIGNABLE_STATUSES.has(t.status)
+  );
+  const dispatchTicket =
+    assignableTickets.find((t) => t.id === selectedTicketId) ||
+    assignableTickets[0] ||
+    null;
+
+  const effectiveStaffId = selectedStaffId || staffList[0]?.id || "";
+
+  const handleAssignSubmit = () => {
+    if (!dispatchTicket || !effectiveStaffId) return;
+    assignMutation.mutate({
+      id: dispatchTicket.id,
+      payload: {
+        staffId: effectiveStaffId,
+        ...(overridePriority ? { priority: overridePriority } : {}),
+      },
+    });
+  };
+
+  return (
+    <section className="space-y-8 animate-view">
+      {activeTab === "overview" && (
+        <AdminAnalyticsSection
+          analytics={analyticsQuery.data}
+          isLoading={analyticsQuery.isLoading}
+        />
+      )}
+
+      {activeTab !== "users" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 5 Cols: Dispatch & Staff Assignment Card */}
+          <div className="lg:col-span-5 dash-card p-6 space-y-5">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                Smart Routing &amp; Dispatch
+              </span>
+              <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
+                Assign Staff
+              </h2>
+              <p className="text-xs text-slate-400">
+                Select an Open, Reopened, or Assigned ticket and dispatch to active staff
+              </p>
+            </div>
+
+            {!dispatchTicket ? (
+              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
+                No tickets currently waiting for assignment.
+              </div>
+            ) : (
+              <>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-indigo-600">
+                      #{dispatchTicket.ticketCode}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-extrabold border ${PRIORITY_BADGE[dispatchTicket.priority].cls}`}
+                    >
+                      {PRIORITY_BADGE[dispatchTicket.priority].label}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-extrabold text-slate-900">
+                    {dispatchTicket.title}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {formatTicketLocation(
+                      dispatchTicket.building,
+                      dispatchTicket.floor,
+                      dispatchTicket.roomNumber
+                    )}
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                      Assign To Staff Member
+                    </label>
+                    <select
+                      value={effectiveStaffId}
+                      onChange={(e) => setSelectedStaffId(e.target.value)}
+                      disabled={staffList.length === 0 || assignMutation.isPending}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500"
+                    >
+                      {staffList.length === 0 ? (
+                        <option value="">No active staff accounts found</option>
+                      ) : (
+                        staffList.map((staff) => (
+                          <option key={staff.id} value={staff.id}>
+                            {staff.name}
+                            {staff.department ? ` (${staff.department})` : ""} ·{" "}
+                            {staff._count?.assignedTickets ?? 0} active
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                      Override Priority (Optional)
+                    </label>
+                    <select
+                      value={overridePriority}
+                      onChange={(e) =>
+                        setOverridePriority(e.target.value as TicketPriority | "")
+                      }
+                      disabled={assignMutation.isPending}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500"
+                    >
+                      <option value="">Keep current ({dispatchTicket.priority})</option>
+                      {TICKET_PRIORITIES.map((p) => (
+                        <option key={p.value} value={p.value}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Staff Workload Bars */}
+                {staffList.length > 0 && (
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                      Active Staff Workload
+                    </span>
+                    <div className="space-y-2 text-xs">
+                      {staffList.slice(0, 4).map((s) => {
+                        const count = s._count?.assignedTickets ?? 0;
+                        const pct = Math.min(100, Math.max(8, count * 18));
+                        return (
+                          <div
+                            key={s.id}
+                            className="flex items-center justify-between gap-2"
+                          >
+                            <span className="font-bold text-slate-700 w-28 truncate">
+                              {s.name}
+                            </span>
+                            <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  count >= 5
+                                    ? "bg-rose-500"
+                                    : count >= 3
+                                      ? "bg-amber-500"
+                                      : "bg-emerald-500"
+                                }`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <span className="text-[11px] font-extrabold text-slate-600 tabular-nums">
+                              {count} active
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={!effectiveStaffId || assignMutation.isPending}
+                  onClick={handleAssignSubmit}
+                  className="w-full py-3.5 rounded-xl btn-primary text-white font-extrabold text-xs shadow-lg inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  {assignMutation.isPending ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <UserCheck size={15} />
+                  )}
+                  Assign Ticket &amp; Start SLA Timer
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Right 7 Cols: Master Ticket Table */}
+          <div className="lg:col-span-7 dash-card overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Master Ticket Queue
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Click any row to inspect history, or Select to dispatch
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={statusFilter}
+                  onChange={(e) =>
+                    setStatusFilter(e.target.value as TicketStatus | "")
+                  }
+                  className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none"
+                >
+                  <option value="">All Status</option>
+                  {(Object.keys(STATUS_BADGE) as TicketStatus[]).map((st) => (
+                    <option key={st} value={st}>
+                      {STATUS_BADGE[st].label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={categoryFilter}
+                  onChange={(e) =>
+                    setCategoryFilter(e.target.value as TicketCategory | "")
+                  }
+                  className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none"
+                >
+                  <option value="">All Categories</option>
+                  {TICKET_CATEGORIES.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {ticketsQuery.isLoading ? (
+              <div className="p-6 space-y-2.5 animate-pulse">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-14 rounded-xl bg-slate-100" />
+                ))}
+              </div>
+            ) : tickets.length === 0 ? (
+              <div className="p-10 text-center text-slate-400">
+                <Ticket size={24} className="mx-auto mb-2 opacity-60" />
+                <p className="text-xs font-semibold">
+                  No tickets match your current filters.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50/80 text-slate-400 uppercase tracking-wider font-extrabold border-b border-slate-100">
+                      <th className="py-3 px-5">Ticket</th>
+                      <th className="py-3 px-3">Category</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3">Staff</th>
+                      <th className="py-3 px-5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {tickets.map((t) => {
+                      const canDispatch = ASSIGNABLE_STATUSES.has(t.status);
+                      return (
+                        <tr
+                          key={t.id}
+                          onClick={() => onSelectTicket(t.id)}
+                          className="hover:bg-slate-50/90 transition cursor-pointer"
+                        >
+                          <td className="py-3.5 px-5">
+                            <span className="font-extrabold text-indigo-600 block">
+                              #{t.ticketCode}
+                            </span>
+                            <p className="font-extrabold text-slate-900 truncate max-w-[180px]">
+                              {t.title}
+                            </p>
+                            <p className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                              {t.building} · {t.roomNumber}
+                            </p>
+                          </td>
+                          <td className="py-3.5 px-3 text-slate-600">
+                            {CATEGORY_LABEL[t.category]}
+                          </td>
+                          <td className="py-3.5 px-3">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${STATUS_BADGE[t.status].cls}`}
+                            >
+                              {STATUS_BADGE[t.status].label}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-3 font-bold text-slate-700">
+                            {t.assignedStaff?.name || (
+                              <span className="text-slate-400 font-semibold">
+                                Unassigned
+                              </span>
+                            )}
+                          </td>
+                          <td
+                            className="py-3.5 px-5 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {canDispatch ? (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTicketId(t.id)}
+                                className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white text-[11px] font-extrabold transition cursor-pointer"
+                              >
+                                Select
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => onSelectTicket(t.id)}
+                                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition cursor-pointer"
+                              >
+                                View
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {(activeTab === "overview" || activeTab === "users") && (
+        <AdminUsersSection currentAdminId={currentAdminId} />
+      )}
+    </section>
+  );
+}

@@ -30,6 +30,15 @@ export interface IRegisterPayload {
   designation?: string;
 }
 
+export interface IUpdateProfilePayload {
+  name?: string;
+  universityId?: string;
+  phone?: string;
+  department?: string;
+  designation?: string;
+  image?: string;
+}
+
 export interface IAuthResponse {
   user: IAuthUser;
   token: string | null;

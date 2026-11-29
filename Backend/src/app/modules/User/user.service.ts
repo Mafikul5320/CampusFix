@@ -7,7 +7,7 @@ import { prisma } from "../../lib/prisma";
 import { resolveAuthenticatedUser } from "../../middleware/middleware";
 import { generateToken } from "../../shared/jwt";
 import { safeUserSelect } from "../../shared/prismaSelects";
-import { ISignInPayload, ISignUpPayload } from "./user.validation";
+import { ISignInPayload, ISignUpPayload, IUpdateProfilePayload } from "./user.validation";
 
 const signUpService = async (payload: ISignUpPayload, req: Request) => {
     const { response, headers } = await auth.api.signUpEmail({
@@ -93,9 +93,53 @@ const getMeService = async (req: Request) => {
     return safeUser;
 };
 
+const toNullable = (val?: string): string | null | undefined => {
+    if (val === undefined) return undefined;
+    const trimmed = val.trim();
+    return trimmed ? trimmed : null;
+};
+
+const updateMeService = async (userId: string, payload: IUpdateProfilePayload) => {
+    if (payload.universityId && payload.universityId.trim()) {
+        const existing = await prisma.user.findFirst({
+            where: {
+                universityId: payload.universityId.trim(),
+                NOT: { id: userId },
+            },
+            select: { id: true },
+        });
+        if (existing) {
+            throw new AppError(
+                status.CONFLICT,
+                "University ID is already assigned to another account",
+            );
+        }
+    }
+
+    return prisma.user.update({
+        where: { id: userId },
+        data: {
+            ...(payload.name !== undefined && { name: payload.name }),
+            ...(payload.universityId !== undefined && {
+                universityId: toNullable(payload.universityId),
+            }),
+            ...(payload.phone !== undefined && { phone: toNullable(payload.phone) }),
+            ...(payload.department !== undefined && {
+                department: toNullable(payload.department),
+            }),
+            ...(payload.designation !== undefined && {
+                designation: toNullable(payload.designation),
+            }),
+            ...(payload.image !== undefined && { image: payload.image }),
+        },
+        select: safeUserSelect,
+    });
+};
+
 export const UserServices = {
     signUpService,
     signInService,
     signOutService,
     getMeService,
+    updateMeService,
 };

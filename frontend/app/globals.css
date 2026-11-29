@@ -133,11 +133,11 @@
 /* ── Navbar ── */
 #navbar { transition: background .3s ease, padding .3s ease, border-color .3s ease, box-shadow .3s ease; }
 #navbar.scrolled {
-  background: rgba(5, 8, 22, .72);
-  -webkit-backdrop-filter: blur(16px);
-          backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-  box-shadow: 0 10px 40px -20px rgba(0, 0, 0, .6);
+  background: rgba(255, 255, 255, .75);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+          backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid rgba(226, 232, 240, .75);
+  box-shadow: 0 8px 32px -12px rgba(49, 46, 129, .12);
 }
 .nav-link { position: relative; }
 .nav-link::after {
@@ -160,6 +160,24 @@
 
 .feature-card { transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease; }
 .feature-card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -25px rgba(79, 70, 229, .35); border-color: rgba(99, 102, 241, .35); }
+
+/* ── Dashboard cards & animations ── */
+.dash-card {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 50px -28px rgba(15, 23, 42, 0.12);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.dash-card:hover {
+  border-color: rgba(199, 210, 254, 0.95);
+  box-shadow: 0 28px 60px -28px rgba(79, 70, 229, 0.2);
+}
+@keyframes dashFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-view { animation: dashFadeIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 /* ── How it works ── */
 .no-scrollbar { scrollbar-width: none; }

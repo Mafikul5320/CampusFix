@@ -41,6 +41,29 @@ const getPublicTickets = cashAsync(async (req: Request, res: Response) => {
     });
 });
 
+const getPublicStats = cashAsync(async (_req: Request, res: Response) => {
+    const stats = await TicketServices.getPublicStats();
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Public campus impact stats retrieved successfully",
+        data: stats,
+    });
+});
+
+const trackPublicTicket = cashAsync(async (req: Request, res: Response) => {
+    const ticketCode = String(req.params.ticketCode || "");
+    const ticket = await TicketServices.trackPublicTicket(ticketCode);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Public ticket tracking retrieved successfully",
+        data: ticket,
+    });
+});
+
 const getTickets = cashAsync(async (req: Request, res: Response) => {
     const query = parseTicketsQuery(req.query);
 
@@ -118,6 +141,8 @@ const verifyTicket = cashAsync(async (req: Request, res: Response) => {
 export const TicketControllers = {
     createTicket,
     getPublicTickets,
+    getPublicStats,
+    trackPublicTicket,
     getTickets,
     getTicketById,
     assignTicket,

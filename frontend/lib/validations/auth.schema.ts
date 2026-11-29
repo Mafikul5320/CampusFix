@@ -41,6 +41,23 @@ export const registerSchema = z.object({
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, "Full name must be at least 2 characters"),
+  universityId: z.string().trim().optional(),
+  department: z.string().trim().optional(),
+  designation: z.string().trim().optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "" || /^[+\d\s()-]{7,20}$/.test(val),
+      "Please enter a valid phone number"
+    )
+    .optional(),
+});
+
+export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
+
 export function extractZodFieldErrors<T extends Record<string, unknown>>(
   error: z.ZodError<T>
 ): Partial<Record<keyof T, string>> {

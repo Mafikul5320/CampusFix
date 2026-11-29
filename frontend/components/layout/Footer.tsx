@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import {
   Timer, TrendingUp, ShieldCheck, Clock,
   GraduationCap, BookOpen, Wrench, Briefcase, UserCog,
@@ -13,11 +15,12 @@ const FOOTER_PILLS = [
 ];
 
 const PLATFORM_LINKS = [
-  { href: "#home",     label: "Home" },
-  { href: "#about",    label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#reports",  label: "Recent reports" },
-  { href: "#contact",  label: "Report a problem" },
+  { href: "/",              label: "Home" },
+  { href: "/about",         label: "About" },
+  { href: "/features",      label: "Features" },
+  { href: "/track",         label: "Track progress" },
+  { href: "/campus-impact", label: "Better campus" },
+  { href: "/contact",       label: "Contact & support" },
 ];
 
 const ROLE_LINKS = [
@@ -47,10 +50,17 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-4">
-            <a href="#home" className="inline-flex items-center gap-3">
-              <span className="w-11 h-11 flex items-center justify-center rounded-xl text-white text-lg btn-primary font-bold">C</span>
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <Image
+                src="/logo.png"
+                alt="CampusFix logo"
+                width={44}
+                height={44}
+                unoptimized
+                className="w-11 h-11 object-contain shrink-0"
+              />
               <span className="text-2xl font-extrabold text-white tracking-tight">Campus<span className="text-gradient">Fix</span></span>
-            </a>
+            </Link>
             <p className="mt-5 text-sm leading-relaxed max-w-sm">
               University campus problem resolution and operations management. Every problem becomes a trackable ticket with an owner, a deadline and a verified finish.
             </p>
@@ -70,7 +80,7 @@ export default function Footer() {
             <ul className="space-y-3.5">
               {PLATFORM_LINKS.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} className="ft-link">{l.label}</a>
+                  <Link href={l.href} className="ft-link">{l.label}</Link>
                 </li>
               ))}
             </ul>
@@ -82,10 +92,10 @@ export default function Footer() {
             <ul className="space-y-3">
               {ROLE_LINKS.map((r) => (
                 <li key={r.label}>
-                  <a href="#reports" className="ft-link flex items-center gap-2">
+                  <Link href="/#reports" className="ft-link flex items-center gap-2">
                     <span className="ft-ico"><r.icon size={12} /></span>
                     {r.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -96,7 +106,7 @@ export default function Footer() {
             <h4 className="ft-title">Capabilities</h4>
             <ul className="space-y-3.5">
               {CAPABILITY_LINKS.map((c) => (
-                <li key={c}><a href="#about" className="ft-link">{c}</a></li>
+                <li key={c}><Link href="/features" className="ft-link">{c}</Link></li>
               ))}
             </ul>
           </nav>
@@ -108,10 +118,10 @@ export default function Footer() {
             &copy; <CopyrightYear /> CampusFix. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 font-medium">
-            <a href="#" className="hover:text-white transition">Privacy</a>
-            <a href="#" className="hover:text-white transition">Terms</a>
-            <a href="#contact" className="hover:text-white transition">Contact</a>
-            <a href="#home" className="ft-top" aria-label="Back to top">
+            <Link href="/about" className="hover:text-white transition">About</Link>
+            <Link href="/features" className="hover:text-white transition">Features</Link>
+            <Link href="/contact" className="hover:text-white transition">Contact</Link>
+            <a href="#" className="ft-top" aria-label="Back to top">
               Back to top <ArrowUp size={12} />
             </a>
           </div>

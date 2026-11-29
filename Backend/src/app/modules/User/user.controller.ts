@@ -55,9 +55,21 @@ const GetMe = cashAsync(async (req: Request, res: Response) => {
     });
 });
 
+const UpdateMe = cashAsync(async (req: Request, res: Response) => {
+    const user = await UserServices.updateMeService(req.user!.userId, req.body);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Profile updated successfully",
+        data: { user },
+    });
+});
+
 export const UserControllers = {
     SignUp,
     SignIn,
     SignOut,
     GetMe,
+    UpdateMe,
 };

@@ -1,4 +1,6 @@
 import express from "express";
+import { Role } from "../../../generated/prisma/enums";
+import { middleware } from "../../middleware/middleware";
 import { validateRequest } from "../../middleware/validateRequest";
 import { UserControllers } from "./user.controller";
 import { UserValidation } from "./user.validation";
@@ -20,5 +22,12 @@ router.post(
 router.post("/signout", UserControllers.SignOut);
 
 router.get("/me", UserControllers.GetMe);
+
+router.patch(
+    "/me",
+    middleware(Role.USER, Role.STAFF, Role.ADMIN),
+    validateRequest(UserValidation.updateProfileSchema),
+    UserControllers.UpdateMe,
+);
 
 export const UserRoutes = router;

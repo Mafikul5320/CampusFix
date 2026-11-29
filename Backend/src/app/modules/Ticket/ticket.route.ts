@@ -16,6 +16,10 @@ router.post(
 
 router.get("/public", TicketControllers.getPublicTickets);
 
+router.get("/public/stats", TicketControllers.getPublicStats);
+
+router.get("/public/track/:ticketCode", TicketControllers.trackPublicTicket);
+
 router.get(
     "/",
     middleware(Role.USER, Role.STAFF, Role.ADMIN),

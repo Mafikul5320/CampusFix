@@ -40,6 +40,7 @@ const getUsers = async (query: IGetUsersQuery) => {
       orderBy: { createdAt: "desc" },
       select: {
         ...safeUserSelect,
+        isActive: true,
         _count: {
           select: {
             assignedTickets: {
@@ -90,7 +91,10 @@ const updateUserRole = async (
   return prisma.user.update({
     where: { id: targetUserId },
     data: payload,
-    select: safeUserSelect,
+    select: {
+      ...safeUserSelect,
+      isActive: true,
+    },
   });
 };
 

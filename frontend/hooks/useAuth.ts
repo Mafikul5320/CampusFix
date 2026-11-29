@@ -4,9 +4,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClientService } from "@/services/auth.client";
-import { IAuthResponse, IAuthUser, ILoginPayload, IRegisterPayload } from "@/types/auth";
+import {
+  IAuthResponse,
+  IAuthUser,
+  ILoginPayload,
+  IRegisterPayload,
+  IUpdateProfilePayload,
+} from "@/types/auth";
 
 export const AUTH_SESSION_QUERY_KEY = ["auth", "session"] as const;
+
+function getSafeNextPath(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (next && next.startsWith("/") && !next.startsWith("//")) {
+    return next;
+  }
+  return "/dashboard";
+}
 
 export function useSessionQuery() {
   return useQuery<IAuthUser | null>({
@@ -26,7 +41,7 @@ export function useLoginMutation() {
       queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, data.user);
       queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
       toast.success(`Welcome back, ${data.user.name}!`);
-      router.push("/dashboard");
+      router.push(getSafeNextPath());
       router.refresh();
     },
     onError: (error) => {
@@ -45,7 +60,7 @@ export function useRegisterMutation() {
       queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, data.user);
       queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
       toast.success("Account created successfully! Welcome to CampusFix.");
-      router.push("/dashboard");
+      router.push(getSafeNextPath());
       router.refresh();
     },
     onError: (error) => {
@@ -69,6 +84,24 @@ export function useLogoutMutation() {
     },
     onError: (error) => {
       toast.error(error.message || "Failed to sign out");
+    },
+  });
+}
+
+export function useUpdateProfileMutation() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  return useMutation<IAuthUser, Error, IUpdateProfilePayload>({
+    mutationFn: authClientService.updateProfile,
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, updatedUser);
+      queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
+      toast.success("Profile updated successfully!");
+      router.refresh();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to update profile");
     },
   });
 }
