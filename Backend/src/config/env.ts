@@ -8,7 +8,10 @@ interface Dotenv {
     DATABASE_URL: string,
     PORT: string,
     BETTER_AUTH_SECRET: string,
-    BETTER_AUTH_URL: string
+    BETTER_AUTH_URL: string,
+    CLOUDINARY_CLOUD_NAME?: string,
+    CLOUDINARY_API_KEY?: string,
+    CLOUDINARY_API_SECRET?: string,
 }
 
 const LoadEnv = (): Dotenv => {
@@ -17,6 +20,9 @@ const LoadEnv = (): Dotenv => {
         "PORT",
         "BETTER_AUTH_SECRET",
         "BETTER_AUTH_URL",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
 
     ]
     requireEnv.forEach((variable) => {
@@ -34,7 +40,9 @@ const LoadEnv = (): Dotenv => {
         PORT: process.env.PORT as string,
         BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET as string,
         BETTER_AUTH_URL: process.env.BETTER_AUTH_URL as string,
-
+        CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+        CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+        CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
     }
 }
 
