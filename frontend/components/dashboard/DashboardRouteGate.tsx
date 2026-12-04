@@ -7,7 +7,7 @@ import { getServerSession } from "@/services/auth.server";
 export function DashboardSkeleton() {
   return (
     <div className="bg-[#F3F4F6] h-screen flex overflow-hidden animate-pulse">
-      <div className="hidden lg:block w-64 bg-white border-r border-slate-200 p-6 space-y-6">
+      <div className="hidden lg:block w-72 bg-white border-r border-slate-200 p-6 space-y-6">
         <div className="h-9 w-36 bg-slate-200 rounded-xl" />
         <div className="h-16 bg-slate-100 rounded-2xl" />
         <div className="space-y-2.5">

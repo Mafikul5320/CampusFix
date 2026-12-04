@@ -9,9 +9,9 @@ datasource db {
 
 
 enum Role {
-  USER  
-  STAFF  
-  ADMIN  
+  USER
+  STAFF
+  ADMIN
 }
 
 enum TicketCategory {
@@ -21,7 +21,7 @@ enum TicketCategory {
   CLEANING
   FURNITURE
   MULTIMEDIA
-  HVAC   
+  HVAC
   OTHER
 }
 
@@ -41,6 +41,18 @@ enum TicketStatus {
   REOPENED
 }
 
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CertificateTier {
+  BRONZE // 10+ hours
+  SILVER // 25+ hours
+  GOLD   // 50+ hours
+}
+
 
 model User {
   id            String   @id
@@ -52,18 +64,20 @@ model User {
   updatedAt     DateTime @updatedAt
   universityId  String?  @unique
   phone         String?
-  department    String?  
-  designation   String?  
+  department    String?
+  designation   String?
   role          Role     @default(USER)
   isActive      Boolean  @default(true)
 
-  sessions      Session[]
-  accounts      Account[]
-
-  reportedTickets Ticket[]        @relation("ReportedTickets")
-  assignedTickets Ticket[]        @relation("AssignedTickets")
-  comments        Comment[]
-  statusChanges   TicketHistory[]
+  sessions             Session[]
+  accounts             Account[]
+  reportedTickets      Ticket[]           @relation("ReportedTickets")
+  assignedTickets      Ticket[]           @relation("AssignedTickets")
+  comments             Comment[]
+  statusChanges        TicketHistory[]
+  staffApplications    StaffApplication[] @relation("Applicant")
+  reviewedApplications StaffApplication[] @relation("Reviewer")
+  certificates         Certificate[]
 
   @@unique([email])
   @@index([role, department])
@@ -121,25 +135,25 @@ model Verification {
 
 model Ticket {
   id                  String         @id @default(uuid())
-  ticketCode          String         @unique 
+  ticketCode          String         @unique
   title               String
   description         String         @db.Text
   category            TicketCategory
   priority            Priority       @default(MEDIUM)
   status              TicketStatus   @default(OPEN)
+  creditHours         Float          @default(1.0)
 
-  building            String        
-  floor               String         
-  roomNumber          String       
+  building            String
+  floor               String
+  roomNumber          String
 
   attachmentUrls      String[]       @default([])
   resolutionNote      String?        @db.Text
   resolutionProofUrls String[]       @default([])
   rejectionReason     String?        @db.Text
-  rating              Int?        
+  rating              Int?
   feedback            String?        @db.Text
 
-  
   reporterId          String
   assignedStaffId     String?
 
@@ -149,9 +163,8 @@ model Ticket {
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
-
-  reporter            User           @relation("ReportedTickets", fields: [reporterId], references: [id], onDelete: Restrict)
-  assignedStaff       User?          @relation("AssignedTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  reporter            User            @relation("ReportedTickets", fields: [reporterId], references: [id], onDelete: Restrict)
+  assignedStaff       User?           @relation("AssignedTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
   comments            Comment[]
   history             TicketHistory[]
 
@@ -195,4 +208,42 @@ model TicketHistory {
 
   @@index([ticketId, createdAt])
   @@map("ticket_history")
+}
+
+
+model StaffApplication {
+  id           String            @id @default(uuid())
+  userId       String
+  department   String
+  skills       String
+  motivation   String            @db.Text
+  idCardUrl    String?
+  status       ApplicationStatus @default(PENDING)
+  adminNote    String?
+  reviewedById String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user         User              @relation("Applicant", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy   User?             @relation("Reviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+  @@map("staff_application")
+}
+
+model Certificate {
+  id              String          @id @default(uuid())
+  certificateCode String          @unique
+  userId          String
+  tier            CertificateTier
+  totalHours      Float
+  ticketsResolved Int
+  issuedAt        DateTime        @default(now())
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tier])
+  @@index([userId])
+  @@map("certificate")
 }

@@ -1,6 +1,6 @@
 import status from "http-status";
 import { Prisma } from "../../../generated/prisma/client";
-import { Role, TicketStatus } from "../../../generated/prisma/enums";
+import { Priority, Role, TicketStatus } from "../../../generated/prisma/enums";
 import AppError from "../../Error/AppError";
 import { IQueryParams } from "../../interface/query.interface";
 import { prisma } from "../../lib/prisma";
@@ -16,14 +16,28 @@ import {
   IVerifyTicketPayload,
 } from "./ticket.validation";
 
+const PRIORITY_CREDIT_HOURS: Record<Priority, number> = {
+  LOW: 0.5,
+  MEDIUM: 1.0,
+  HIGH: 2.0,
+  CRITICAL: 3.0,
+};
+
+const getCreditHoursByPriority = (priority: Priority): number => {
+  return PRIORITY_CREDIT_HOURS[priority] ?? 1.0;
+};
+
 const createTicket = async (payload: ICreateTicketPayload, userId: string) => {
   return prisma.$transaction(async (tx) => {
     const totalTickets = await tx.ticket.count();
     const ticketCode = `NUB-${1001 + totalTickets}`;
+    const priority = payload.priority ?? Priority.MEDIUM;
 
     const ticket = await tx.ticket.create({
       data: {
         ...payload,
+        priority,
+        creditHours: getCreditHoursByPriority(priority),
         ticketCode,
         reporterId: userId,
         status: TicketStatus.OPEN,
@@ -309,7 +323,10 @@ const assignTicket = async (
         assignedStaffId: staff.id,
         assignedAt: new Date(),
         status: TicketStatus.ASSIGNED,
-        ...(payload.priority && { priority: payload.priority }),
+        ...(payload.priority && {
+          priority: payload.priority,
+          creditHours: getCreditHoursByPriority(payload.priority),
+        }),
       },
       include: {
         reporter: { select: safeUserSelect },

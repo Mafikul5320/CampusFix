@@ -93,25 +93,25 @@ export default function Sidebar({
   };
 
   const content = (
-    <div className="w-64 bg-white border-r border-slate-200/80 flex flex-col h-full shadow-sm">
+    <div className="w-72 bg-white border-r border-slate-200/80 flex flex-col h-full shadow-sm">
       {/* Brand Header */}
       <div className="h-20 flex items-center justify-between px-6 border-b border-slate-100 shrink-0">
         <Link href="/" className="flex items-center gap-2.5">
           <Image
             src="/logo.png"
             alt="CampusFix logo"
-            width={36}
-            height={36}
+            width={38}
+            height={38}
             unoptimized
             className="w-9 h-9 object-contain shrink-0"
           />
-          <span className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <span className="text-[1.35rem] font-extrabold text-slate-900 tracking-tight">
             Campus<span className="text-gradient-dark">Fix</span>
           </span>
         </Link>
 
         <div className="flex items-center gap-1.5">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
+          <span className="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
             {roleInfo.badge}
           </span>
           <button
@@ -120,21 +120,21 @@ export default function Sidebar({
             aria-label="Close sidebar"
             className="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         </div>
       </div>
 
       {/* RBAC Scope Indicator */}
-      <div className="mx-4 mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck size={12} className="text-indigo-500" />
+      <div className="mx-4 mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+        <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-indigo-500" />
             RBAC Scope
           </span>
           <span className="text-emerald-600">Active</span>
         </div>
-        <p className="text-xs font-extrabold text-slate-800">{roleInfo.scope}</p>
+        <p className="text-sm font-bold text-slate-800 leading-snug">{roleInfo.scope}</p>
       </div>
 
       {/* Navigation Tabs */}
@@ -146,15 +146,15 @@ export default function Sidebar({
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+              className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${
                 isActive
                   ? "btn-primary text-white"
                   : "text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
               }`}
             >
               <item.icon
-                size={16}
-                className={isActive ? "text-white" : "text-slate-400"}
+                size={18}
+                className={isActive ? "text-white shrink-0" : "text-slate-400 shrink-0"}
               />
               <span>{item.label}</span>
             </button>
@@ -165,34 +165,34 @@ export default function Sidebar({
       {/* Dark SLA Quick-Reference Card */}
       <div className="p-4 mx-4 mb-3 rounded-2xl bg-ink text-white relative overflow-hidden shadow-lg">
         <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-indigo-500/30 blur-xl pointer-events-none" />
-        <div className="flex items-center justify-between text-[11px] font-bold text-indigo-300 uppercase tracking-wider mb-2">
-          <span className="inline-flex items-center gap-1">
-            <Timer size={12} />
+        <div className="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider mb-2.5">
+          <span className="inline-flex items-center gap-1.5">
+            <Timer size={13} />
             SLA Rules
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-cyan-300">
+          <span className="px-2 py-0.5 rounded bg-white/10 text-[11px] text-cyan-300">
             Auto-Escalate
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-          <div className="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/10 flex justify-between">
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="bg-white/5 rounded-lg px-2.5 py-2 border border-white/10 flex justify-between">
             <span className="text-slate-300">Critical</span>
             <b className="text-rose-400">2h</b>
           </div>
-          <div className="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/10 flex justify-between">
+          <div className="bg-white/5 rounded-lg px-2.5 py-2 border border-white/10 flex justify-between">
             <span className="text-slate-300">High</span>
             <b className="text-amber-300">8h</b>
           </div>
-          <div className="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/10 flex justify-between">
+          <div className="bg-white/5 rounded-lg px-2.5 py-2 border border-white/10 flex justify-between">
             <span className="text-slate-300">Medium</span>
             <b className="text-sky-300">24h</b>
           </div>
-          <div className="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/10 flex justify-between">
+          <div className="bg-white/5 rounded-lg px-2.5 py-2 border border-white/10 flex justify-between">
             <span className="text-slate-300">Low</span>
             <b className="text-emerald-300">48h</b>
           </div>
         </div>
-        <p className="text-[10px] text-slate-400 mt-2.5 leading-snug">
+        <p className="text-xs text-slate-400 mt-2.5 leading-snug">
           Escalation: <b className="text-white">Staff → Manager → Admin</b>
         </p>
       </div>
@@ -203,9 +203,9 @@ export default function Sidebar({
           type="button"
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-extrabold transition cursor-pointer disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-sm font-extrabold transition cursor-pointer disabled:opacity-60"
         >
-          <LogOut size={14} />
+          <LogOut size={16} />
           {logoutMutation.isPending ? "Signing out..." : "Sign Out"}
         </button>
       </div>
