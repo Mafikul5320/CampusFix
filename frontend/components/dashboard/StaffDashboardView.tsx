@@ -20,6 +20,7 @@ import {
   User as UserIcon,
   Wrench,
 } from "lucide-react";
+import StaffImpactCertificatesSection from "@/components/dashboard/StaffImpactCertificatesSection";
 import { useUploadImagesMutation } from "@/hooks/useAdmin";
 import { useTicketsQuery, useUpdateStatusMutation } from "@/hooks/useTickets";
 import {
@@ -749,6 +750,9 @@ export default function StaffDashboardView({
           )}
         </div>
       </div>
+
+      {/* Staff Impact & LinkedIn-Ready Certificate Milestones */}
+      <StaffImpactCertificatesSection user={user} />
     </section>
   );
 }

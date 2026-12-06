@@ -10,6 +10,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-jakarta: var(--font-jakarta);
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-cert-serif: var(--font-cert-serif), Georgia, serif;
+  --font-cert-script: var(--font-cert-script), "Brush Script MT", cursive;
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -90,9 +93,8 @@
 
 .hero-overlay {
   background:
-    radial-gradient(60% 55% at 85% 15%, rgba(99, 102, 241, .40), transparent 62%),
-    radial-gradient(50% 45% at 8% 95%, rgba(14, 165, 233, .28), transparent 62%),
-    linear-gradient(180deg, rgba(5, 8, 22, .72) 0%, rgba(5, 8, 22, .60) 40%, rgba(5, 8, 22, .96) 100%);
+    radial-gradient(62% 78% at 18% 46%, rgba(8, 17, 45, .74) 0%, rgba(14, 29, 72, .42) 56%, transparent 100%),
+    linear-gradient(180deg, rgba(7, 15, 38, .48) 0%, rgba(15, 23, 42, .12) 48%, rgba(7, 15, 38, .72) 100%);
 }
 
 .grid-pattern {

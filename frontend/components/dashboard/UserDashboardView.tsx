@@ -5,17 +5,21 @@ import Image from "next/image";
 import {
   AlertCircle,
   ArrowRight,
+  Award,
   Check,
   CheckCircle2,
   ChevronRight,
   Clock,
   Plus,
   RotateCcw,
+  Sparkles,
   Star,
   Ticket,
   Wrench,
 } from "lucide-react";
+import VolunteerApplyModal from "@/components/dashboard/VolunteerApplyModal";
 import { useTicketsQuery, useVerifyTicketMutation } from "@/hooks/useTickets";
+import { useMyVolunteerApplicationQuery } from "@/hooks/useVolunteer";
 import {
   CATEGORY_LABEL,
   formatTicketLocation,
@@ -24,6 +28,7 @@ import {
 } from "@/lib/validations/ticket.schema";
 
 interface UserDashboardViewProps {
+  userDepartment?: string | null;
   debouncedSearch: string;
   onSelectTicket: (ticketId: string) => void;
   onOpenReportModal: () => void;
@@ -34,6 +39,7 @@ function formatShortDate(iso: string): string {
 }
 
 export default function UserDashboardView({
+  userDepartment,
   debouncedSearch,
   onSelectTicket,
   onOpenReportModal,
@@ -41,12 +47,16 @@ export default function UserDashboardView({
   const [rating, setRating] = useState<number>(5);
   const [noteInput, setNoteInput] = useState("");
   const [verifyError, setVerifyError] = useState("");
+  const [isVolunteerModalOpen, setIsVolunteerModalOpen] = useState(false);
 
   const { data, isLoading, isError, error } = useTicketsQuery({
     search: debouncedSearch,
     limit: 50,
   });
+  const myApplicationQuery = useMyVolunteerApplicationQuery();
   const verifyMutation = useVerifyTicketMutation();
+
+  const myApplication = myApplicationQuery.data;
 
   const tickets = data?.tickets ?? [];
 
@@ -154,6 +164,72 @@ export default function UserDashboardView({
               Resolved / Closed
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Volunteer Recruitment & Certificate Banner */}
+      <div className="rounded-3xl bg-ink text-white p-6 md:p-7 relative overflow-hidden shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="grid-pattern absolute inset-0 opacity-60 pointer-events-none" />
+        <div className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-500/30 blur-3xl" />
+
+        <div className="relative z-10 flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl btn-primary flex items-center justify-center shrink-0 shadow-lg">
+            <Award size={22} />
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1">
+              <Sparkles size={12} />
+              <span>Campus Volunteer Program</span>
+            </div>
+            <h2 className="text-lg md:text-xl font-extrabold tracking-tight">
+              Become a Campus Support Volunteer — Earn Verified Certificates
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+              Join CampusFix field support to resolve student issues, accumulate verified
+              credit hours, and unlock LinkedIn-ready Bronze, Silver &amp; Gold credentials.
+            </p>
+            {myApplication?.status === "REJECTED" && myApplication.adminNote && (
+              <p className="mt-2 text-xs text-rose-200 bg-rose-500/20 border border-rose-400/30 px-3 py-1.5 rounded-xl inline-block">
+                <b>Admin Note:</b> {myApplication.adminNote}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="relative z-10 shrink-0 flex flex-wrap items-center gap-3">
+          {myApplicationQuery.isLoading ? (
+            <div className="h-10 w-36 rounded-xl bg-white/10 animate-pulse" />
+          ) : myApplication?.status === "PENDING" ? (
+            <span className="px-4 py-2.5 rounded-xl bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-extrabold inline-flex items-center gap-2">
+              <Clock size={14} />
+              <span>Application Pending Review</span>
+            </span>
+          ) : myApplication?.status === "APPROVED" ? (
+            <span className="px-4 py-2.5 rounded-xl bg-emerald-400/15 border border-emerald-300/35 text-emerald-200 text-xs font-extrabold inline-flex items-center gap-2">
+              <CheckCircle2 size={14} />
+              <span>Volunteer Approved</span>
+            </span>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {myApplication?.status === "REJECTED" && (
+                <span className="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-extrabold">
+                  Previously Declined
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsVolunteerModalOpen(true)}
+                className="btn-primary px-5 py-3 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Award size={15} />
+                <span>
+                  {myApplication?.status === "REJECTED"
+                    ? "Reapply as Volunteer"
+                    : "Apply to Volunteer"}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -447,6 +523,11 @@ export default function UserDashboardView({
           )}
         </div>
       </div>
+      <VolunteerApplyModal
+        isOpen={isVolunteerModalOpen}
+        defaultDepartment={userDepartment}
+        onClose={() => setIsVolunteerModalOpen(false)}
+      />
     </section>
   );
 }

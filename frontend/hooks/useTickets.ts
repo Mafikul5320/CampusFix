@@ -99,6 +99,7 @@ export function useAssignTicketMutation() {
       queryClient.invalidateQueries({ queryKey: PUBLIC_TICKETS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: PUBLIC_STATS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: ["certificates"] });
       toast.success(`Ticket #${ticket.ticketCode} assigned successfully`);
     },
     onError: (err) => {
@@ -123,6 +124,7 @@ export function useUpdateStatusMutation() {
       queryClient.invalidateQueries({ queryKey: PUBLIC_TICKETS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: PUBLIC_STATS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: ["certificates"] });
       toast.success(`Ticket #${ticket.ticketCode} marked as ${ticket.status.replace("_", " ")}`);
     },
     onError: (err) => {
@@ -142,6 +144,7 @@ export function useVerifyTicketMutation() {
       queryClient.invalidateQueries({ queryKey: PUBLIC_TICKETS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: PUBLIC_STATS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: ["certificates"] });
       toast.success(
         ticket.status === "CLOSED"
           ? `Ticket #${ticket.ticketCode} verified and closed!`

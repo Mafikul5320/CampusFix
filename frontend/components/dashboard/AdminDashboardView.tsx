@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Ticket, UserCheck } from "lucide-react";
+import { Award, Loader2, Ticket, UserCheck } from "lucide-react";
 import AdminAnalyticsSection from "@/components/dashboard/AdminAnalyticsSection";
 import AdminUsersSection from "@/components/dashboard/AdminUsersSection";
+import AdminVolunteerApplicationsSection from "@/components/dashboard/AdminVolunteerApplicationsSection";
 import { DashboardTab } from "@/components/dashboard/Sidebar";
 import { useAdminAnalyticsQuery, useAdminUsersQuery } from "@/hooks/useAdmin";
 import { useAssignTicketMutation, useTicketsQuery } from "@/hooks/useTickets";
+import { useVolunteerApplicationsQuery } from "@/hooks/useVolunteer";
 import {
   CATEGORY_LABEL,
   formatTicketLocation,
@@ -51,9 +53,14 @@ export default function AdminDashboardView({
   });
   const staffQuery = useAdminUsersQuery(
     { role: "STAFF", isActive: "true", limit: 50 },
-    activeTab !== "users"
+    activeTab !== "users" && activeTab !== "volunteers"
+  );
+  const pendingVolunteersQuery = useVolunteerApplicationsQuery(
+    { status: "PENDING", limit: 1 },
+    true
   );
   const assignMutation = useAssignTicketMutation();
+  const pendingVolunteersCount = pendingVolunteersQuery.data?.meta?.total ?? 0;
 
   const tickets = ticketsQuery.data?.tickets ?? [];
   const staffList = staffQuery.data?.users ?? [];
@@ -81,6 +88,21 @@ export default function AdminDashboardView({
 
   return (
     <section className="space-y-8 animate-view">
+      {pendingVolunteersCount > 0 && activeTab !== "volunteers" && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs font-extrabold text-amber-900">
+            <Award size={16} className="text-amber-600 shrink-0" />
+            <span>
+              {pendingVolunteersCount} student volunteer application
+              {pendingVolunteersCount > 1 ? "s" : ""} waiting for Admin approval
+            </span>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200/70 text-amber-900">
+            Pending Review
+          </span>
+        </div>
+      )}
+
       {activeTab === "overview" && (
         <AdminAnalyticsSection
           analytics={analyticsQuery.data}
@@ -88,7 +110,7 @@ export default function AdminDashboardView({
         />
       )}
 
-      {activeTab !== "users" && (
+      {activeTab !== "users" && activeTab !== "volunteers" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left 5 Cols: Dispatch & Staff Assignment Card */}
           <div className="lg:col-span-5 dash-card p-6 space-y-5">
@@ -375,6 +397,10 @@ export default function AdminDashboardView({
             )}
           </div>
         </div>
+      )}
+
+      {(activeTab === "overview" || activeTab === "volunteers") && (
+        <AdminVolunteerApplicationsSection />
       )}
 
       {(activeTab === "overview" || activeTab === "users") && (

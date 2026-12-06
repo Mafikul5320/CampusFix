@@ -19,6 +19,7 @@ import ReportProblemModal from "@/components/dashboard/ReportProblemModal";
 import Sidebar, { DashboardTab } from "@/components/dashboard/Sidebar";
 import StaffAssignedQueueView from "@/components/dashboard/StaffAssignedQueueView";
 import StaffDashboardView from "@/components/dashboard/StaffDashboardView";
+import StaffImpactCertificatesSection from "@/components/dashboard/StaffImpactCertificatesSection";
 import TicketDetailModal from "@/components/dashboard/TicketDetailModal";
 import TopHeader from "@/components/dashboard/TopHeader";
 import UserDashboardView from "@/components/dashboard/UserDashboardView";
@@ -87,18 +88,24 @@ export default function DashboardShell({
     activeUser.role === "STAFF"
       ? queryTab === "profile"
         ? "profile"
-        : pathname === "/dashboard/chat" || queryTab === "chat"
-          ? "chat"
-          : pathname === "/dashboard/assigned-queue" ||
-              pathname === "/dashboard/tickets"
-            ? "tickets"
-            : "overview"
+        : queryTab === "certificates"
+          ? "certificates"
+          : pathname === "/dashboard/chat" || queryTab === "chat"
+            ? "chat"
+            : pathname === "/dashboard/assigned-queue" ||
+                pathname === "/dashboard/tickets"
+              ? "tickets"
+              : "overview"
       : activeTab;
 
   const handleSelectTab = (tab: DashboardTab) => {
     if (activeUser.role === "STAFF") {
       if (tab === "tickets") {
         router.push("/dashboard/assigned-queue");
+        return;
+      }
+      if (tab === "certificates") {
+        router.push("/dashboard?tab=certificates");
         return;
       }
       if (tab === "chat") {
@@ -302,6 +309,8 @@ export default function DashboardShell({
                     router.push(`/dashboard?ticket=${ticketId}`)
                   }
                 />
+              ) : effectiveTab === "certificates" ? (
+                <StaffImpactCertificatesSection user={activeUser} />
               ) : (
                 <StaffDashboardView
                   user={activeUser}
@@ -319,6 +328,7 @@ export default function DashboardShell({
               />
             ) : (
               <UserDashboardView
+                userDepartment={activeUser.department}
                 debouncedSearch={debouncedSearch}
                 onSelectTicket={setSelectedTicketId}
                 onOpenReportModal={() => setIsReportModalOpen(true)}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   AlertTriangle,
+  Award,
   Ticket,
   Wrench,
   ListChecks,
@@ -21,7 +22,14 @@ import {
 import { useLogoutMutation } from "@/hooks/useAuth";
 import { IAuthUser } from "@/types/auth";
 
-export type DashboardTab = "overview" | "tickets" | "users" | "chat" | "profile";
+export type DashboardTab =
+  | "overview"
+  | "tickets"
+  | "volunteers"
+  | "certificates"
+  | "users"
+  | "chat"
+  | "profile";
 
 interface NavItem {
   id: DashboardTab | "report";
@@ -38,19 +46,21 @@ const ROLE_SCOPE: Record<string, { badge: string; scope: string }> = {
 function getNavItems(role: string): NavItem[] {
   if (role === "ADMIN") {
     return [
-      { id: "overview", label: "System Overview",     icon: BarChart3 },
-      { id: "tickets",  label: "Dispatch & Tickets",  icon: Ticket },
-      { id: "chat",     label: "Live Chat",           icon: MessageSquare },
-      { id: "users",    label: "Users & RBAC Roles",  icon: Users },
-      { id: "profile",  label: "Profile",             icon: User },
+      { id: "overview",   label: "System Overview",        icon: BarChart3 },
+      { id: "tickets",    label: "Dispatch & Tickets",     icon: Ticket },
+      { id: "volunteers", label: "Volunteer Applications", icon: Award },
+      { id: "chat",       label: "Live Chat",              icon: MessageSquare },
+      { id: "users",      label: "Users & RBAC Roles",     icon: Users },
+      { id: "profile",    label: "Profile",                icon: User },
     ];
   }
   if (role === "STAFF") {
     return [
-      { id: "overview", label: "Staff Workbench", icon: Wrench },
-      { id: "tickets",  label: "Assigned Queue",  icon: ListChecks },
-      { id: "chat",     label: "Live Chat",       icon: MessageSquare },
-      { id: "profile",  label: "Profile",         icon: User },
+      { id: "overview",     label: "Staff Workbench",       icon: Wrench },
+      { id: "tickets",      label: "Assigned Queue",        icon: ListChecks },
+      { id: "certificates", label: "Impact & Certificates", icon: Award },
+      { id: "chat",         label: "Live Chat",             icon: MessageSquare },
+      { id: "profile",      label: "Profile",               icon: User },
     ];
   }
   return [
