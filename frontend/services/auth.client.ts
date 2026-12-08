@@ -1,3 +1,4 @@
+import { resolveApiUrl } from "@/lib/api";
 import {
   IApiErrorResponse,
   IApiResponse,
@@ -7,9 +8,6 @@ import {
   IRegisterPayload,
   IUpdateProfilePayload,
 } from "@/types/auth";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:5000";
 
 async function parseErrorMessage(res: Response, fallback: string): Promise<string> {
   try {
@@ -25,7 +23,7 @@ async function postJson<TResponse, TPayload>(
   payload: TPayload,
   fallbackError: string
 ): Promise<TResponse> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(resolveApiUrl(path), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -77,7 +75,7 @@ export const authClientService = {
   },
 
   async logout(): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/api/v1/users/signout`, {
+    const res = await fetch(resolveApiUrl("/api/v1/users/signout"), {
       method: "POST",
       credentials: "include",
     });
@@ -89,7 +87,7 @@ export const authClientService = {
   },
 
   async getSession(): Promise<IAuthUser | null> {
-    const res = await fetch(`${API_BASE_URL}/api/v1/users/me`, {
+    const res = await fetch(resolveApiUrl("/api/v1/users/me"), {
       method: "GET",
       credentials: "include",
     });
@@ -108,7 +106,7 @@ export const authClientService = {
   },
 
   async updateProfile(payload: IUpdateProfilePayload): Promise<IAuthUser> {
-    const res = await fetch(`${API_BASE_URL}/api/v1/users/me`, {
+    const res = await fetch(resolveApiUrl("/api/v1/users/me"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",

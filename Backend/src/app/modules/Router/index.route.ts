@@ -1,5 +1,6 @@
 import express from "express";
 import { AdminRoutes } from "../Admin/admin.route";
+import { AiRoutes } from "../Ai/ai.route";
 import { CertificateRoutes } from "../Certificate/certificate.route";
 import { CommentRoutes } from "../Comment/comment.route";
 import { TicketRoutes } from "../Ticket/ticket.route";
@@ -11,6 +12,7 @@ const router = express.Router();
 
 router.use("/users", UserRoutes);
 router.use("/admin", AdminRoutes);
+router.use("/ai", AiRoutes);
 router.use("/upload", UploadRoutes);
 router.use("/volunteers", VolunteerRoutes);
 router.use("/certificates", CertificateRoutes);

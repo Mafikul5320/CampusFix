@@ -28,10 +28,16 @@ export const upload = multer({
   },
 });
 
-export const uploadImagesMiddleware = cashAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+type MulterInvoker = (
+  req: Request,
+  res: Response,
+  callback: (err?: unknown) => void
+) => void;
+
+const createMulterMiddleware = (handler: MulterInvoker) =>
+  cashAsync(async (req: Request, res: Response, next: NextFunction) => {
     await new Promise<void>((resolve, reject) => {
-      upload.array("images", MAX_FILES)(req, res, (err) => {
+      handler(req, res, (err) => {
         if (!err) {
           resolve();
           return;
@@ -48,5 +54,12 @@ export const uploadImagesMiddleware = cashAsync(
     });
 
     next();
-  }
+  });
+
+export const uploadImagesMiddleware = createMulterMiddleware(
+  upload.array("images", MAX_FILES)
+);
+
+export const uploadSingleImageMiddleware = createMulterMiddleware(
+  upload.single("image")
 );

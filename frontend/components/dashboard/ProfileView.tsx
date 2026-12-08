@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import {
   Briefcase,
@@ -8,8 +8,10 @@ import {
   Camera,
   CheckCircle2,
   Hash,
+  Layers,
   Loader2,
   Mail,
+  MapPin,
   Phone,
   Plus,
   Save,
@@ -57,9 +59,31 @@ export default function ProfileView({
     universityId: user.universityId ?? "",
     department: user.department ?? "",
     designation: user.designation ?? "Student",
+    building: user.building ?? "",
+    floor: user.floor ?? "",
     phone: user.phone ?? "",
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  useEffect(() => {
+    setFormData({
+      name: user.name,
+      universityId: user.universityId ?? "",
+      department: user.department ?? "",
+      designation: user.designation ?? "Student",
+      building: user.building ?? "",
+      floor: user.floor ?? "",
+      phone: user.phone ?? "",
+    });
+  }, [
+    user.name,
+    user.universityId,
+    user.department,
+    user.designation,
+    user.building,
+    user.floor,
+    user.phone,
+  ]);
 
   const updateProfileMutation = useUpdateProfileMutation();
   const uploadMutation = useUploadImagesMutation();
@@ -117,6 +141,8 @@ export default function ProfileView({
       universityId: parsed.data.universityId,
       department: parsed.data.department,
       designation: parsed.data.designation,
+      building: parsed.data.building,
+      floor: parsed.data.floor,
       phone: parsed.data.phone,
     });
   };
@@ -356,6 +382,53 @@ export default function ProfileView({
                   </select>
                 </div>
               </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-extrabold text-slate-700 block mb-1.5">
+                    Default Building
+                  </label>
+                  <div className="relative">
+                    <MapPin
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      type="text"
+                      placeholder="e.g., Academic Building A"
+                      value={formData.building ?? ""}
+                      onChange={(e) => updateField("building", e.target.value)}
+                      disabled={isBusy}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-extrabold text-slate-700 block mb-1.5">
+                    Default Floor
+                  </label>
+                  <div className="relative">
+                    <Layers
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      type="text"
+                      placeholder="e.g., 3rd Floor"
+                      value={formData.floor ?? ""}
+                      onChange={(e) => updateField("floor", e.target.value)}
+                      disabled={isBusy}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] font-medium text-slate-500">
+                Used to auto-fill Building & Floor when reporting issues — in AI chat you can just type the room number (or override anytime).
+              </p>
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex justify-end">

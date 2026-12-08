@@ -84,6 +84,19 @@ export default function DashboardShell({
   const queryTab = searchParams.get("tab");
   const workbenchTicketParam = searchParams.get("ticket");
 
+  useEffect(() => {
+    if (
+      queryTab === "overview" ||
+      queryTab === "tickets" ||
+      queryTab === "certificates" ||
+      queryTab === "users" ||
+      queryTab === "chat" ||
+      queryTab === "profile"
+    ) {
+      setActiveTab(queryTab);
+    }
+  }, [queryTab]);
+
   const effectiveTab: DashboardTab =
     activeUser.role === "STAFF"
       ? queryTab === "profile"
@@ -120,6 +133,9 @@ export default function DashboardShell({
       return;
     }
     setActiveTab(tab);
+    if (searchParams.get("tab")) {
+      router.replace(pathname);
+    }
   };
 
   useEffect(() => {

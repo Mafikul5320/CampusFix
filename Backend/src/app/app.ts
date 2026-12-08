@@ -1,8 +1,8 @@
-import express, { Application } from "express";
+import express, { Application, NextFunction, Request, Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { toNodeHandler } from "better-auth/node";
-import { EnvVars } from "../config/env";
+import { isAllowedOrigin, normalizeOrigin } from "../config/env";
 import { auth } from "./lib/auth";
 import { indexRouters } from "./modules/Router/index.route";
 
@@ -10,21 +10,17 @@ const app: Application = express();
 
 app.set("trust proxy", 1);
 
-const allowedOrigins = Array.from(
-  new Set(
-    [EnvVars.FRONTEND_URL, EnvVars.BETTER_AUTH_URL, "http://localhost:3000"].filter(
-      Boolean,
-    ) as string[],
-  ),
-);
-
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || isAllowedOrigin(origin)) {
         callback(null, true);
         return;
       }
+      const normalized = normalizeOrigin(origin);
+      console.warn(
+        `CORS blocked origin: ${normalized}. Add it to FRONTEND_URL environment variable.`,
+      );
       callback(new Error("CORS policy: This origin is not allowed"));
     },
     credentials: true,
@@ -43,7 +39,21 @@ app.get("/", (req, res) => {
 
 app.use("/api/v1", indexRouters);
 
-// app.use(NotFound);
-// app.use(GlobalErrorHandler);
+app.use(
+  (
+    err: Error & { statusCode?: number },
+    _req: Request,
+    res: Response,
+    _next: NextFunction,
+  ) => {
+    const statusCode =
+      typeof err?.statusCode === "number" ? err.statusCode : 500;
+    res.status(statusCode).json({
+      success: false,
+      status: "error",
+      message: err?.message || "Internal server error",
+    });
+  },
+);
 
 export default app;

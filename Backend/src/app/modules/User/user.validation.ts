@@ -8,6 +8,8 @@ const signUpSchema = z.object({
     phone: z.string().trim().optional(),
     department: z.string().trim().optional(),
     designation: z.string().trim().optional(),
+    building: z.string().trim().optional(),
+    floor: z.string().trim().optional(),
 });
 
 const signInSchema = z.object({
@@ -22,6 +24,8 @@ const updateProfileSchema = z
         phone: z.string().trim().optional(),
         department: z.string().trim().optional(),
         designation: z.string().trim().optional(),
+        building: z.string().trim().optional(),
+        floor: z.string().trim().optional(),
         image: z.string().url("Invalid image URL").optional(),
     })
     .refine((data) => Object.values(data).some((val) => val !== undefined), {

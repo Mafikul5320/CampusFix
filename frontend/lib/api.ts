@@ -1,7 +1,18 @@
 import { IApiErrorResponse } from "@/types/auth";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:5000";
+  process.env.API_URL?.replace(/\/+$/, "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
+  "http://localhost:5000";
+
+export function resolveApiUrl(path: string): string {
+  // Route browser requests through Next.js same-origin (/api/v1/...) so
+  // authentication cookies bind to the frontend domain and work with SSR cookies().
+  if (typeof window !== "undefined") {
+    return path;
+  }
+  return `${API_BASE_URL}${path}`;
+}
 
 export interface ApiEnvelope<TData, TMeta = undefined> {
   success: boolean;
@@ -32,7 +43,7 @@ export async function apiRequest<TData, TMeta = undefined>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(resolveApiUrl(path), {
     ...options,
     headers,
     credentials: "include",

@@ -66,6 +66,8 @@ model User {
   phone         String?
   department    String?
   designation   String?
+  building      String?
+  floor         String?
   role          Role     @default(USER)
   isActive      Boolean  @default(true)
 

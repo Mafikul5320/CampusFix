@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useUploadImagesMutation } from "@/hooks/useAdmin";
+import { useSessionQuery } from "@/hooks/useAuth";
 import { useCreateTicketMutation } from "@/hooks/useTickets";
 import { extractZodFieldErrors } from "@/lib/validations/auth.schema";
 import {
@@ -36,13 +37,15 @@ export default function ReportProblemModal({
   isOpen,
   onClose,
 }: ReportProblemModalProps) {
+  const { data: sessionUser } = useSessionQuery();
+
   const [formData, setFormData] = useState<CreateTicketFormValues>({
     title: "",
     description: "",
     category: "ELECTRICAL",
     priority: "MEDIUM",
-    building: "",
-    floor: "",
+    building: sessionUser?.building ?? "",
+    floor: sessionUser?.floor ?? "",
     roomNumber: "",
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -52,6 +55,15 @@ export default function ReportProblemModal({
   const createMutation = useCreateTicketMutation();
 
   const isSubmitting = uploadMutation.isPending || createMutation.isPending;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData((prev) => ({
+      ...prev,
+      building: prev.building || sessionUser?.building || "",
+      floor: prev.floor || sessionUser?.floor || "",
+    }));
+  }, [isOpen, sessionUser?.building, sessionUser?.floor]);
 
   useEffect(() => {
     return () => {
@@ -101,8 +113,8 @@ export default function ReportProblemModal({
       description: "",
       category: "ELECTRICAL",
       priority: "MEDIUM",
-      building: "",
-      floor: "",
+      building: sessionUser?.building ?? "",
+      floor: sessionUser?.floor ?? "",
       roomNumber: "",
     });
     onClose();

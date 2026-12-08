@@ -9,6 +9,8 @@ export const safeUserSelect = {
     phone: true,
     department: true,
     designation: true,
+    building: true,
+    floor: true,
     role: true,
 } satisfies Prisma.UserSelect;
 

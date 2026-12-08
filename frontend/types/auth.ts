@@ -9,6 +9,8 @@ export interface IAuthUser {
   phone?: string | null;
   department?: string | null;
   designation?: string | null;
+  building?: string | null;
+  floor?: string | null;
   role: UserRole | string;
   isActive?: boolean;
   emailVerified?: boolean;
@@ -28,6 +30,8 @@ export interface IRegisterPayload {
   phone?: string;
   department?: string;
   designation?: string;
+  building?: string;
+  floor?: string;
 }
 
 export interface IUpdateProfilePayload {
@@ -36,6 +40,8 @@ export interface IUpdateProfilePayload {
   phone?: string;
   department?: string;
   designation?: string;
+  building?: string;
+  floor?: string;
   image?: string;
 }
 

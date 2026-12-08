@@ -1,6 +1,6 @@
 import { CookieOptions, Response } from "express";
 import { signJWT, verifyJWT } from "better-auth/crypto";
-import { EnvVars } from "../../config/env";
+import { EnvVars, isCrossSiteProduction } from "../../config/env";
 
 export interface IJwtPayload {
     userId: string;
@@ -12,8 +12,8 @@ const DEFAULT_EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
 const getAuthCookieOptions = (): CookieOptions => ({
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isCrossSiteProduction,
+    sameSite: isCrossSiteProduction ? "none" : "lax",
     path: "/",
 });
 

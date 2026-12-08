@@ -1,10 +1,8 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { API_BASE_URL } from "@/lib/api";
 import { IApiResponse, IAuthUser } from "@/types/auth";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:5000";
 
 /**
  * Fetches the current authenticated user during Server-Side Rendering (SSR)

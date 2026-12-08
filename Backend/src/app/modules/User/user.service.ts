@@ -130,6 +130,12 @@ const updateMeService = async (userId: string, payload: IUpdateProfilePayload) =
             ...(payload.designation !== undefined && {
                 designation: toNullable(payload.designation),
             }),
+            ...(payload.building !== undefined && {
+                building: toNullable(payload.building),
+            }),
+            ...(payload.floor !== undefined && {
+                floor: toNullable(payload.floor),
+            }),
             ...(payload.image !== undefined && { image: payload.image }),
         },
         select: safeUserSelect,

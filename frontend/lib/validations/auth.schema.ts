@@ -46,6 +46,8 @@ export const updateProfileSchema = z.object({
   universityId: z.string().trim().optional(),
   department: z.string().trim().optional(),
   designation: z.string().trim().optional(),
+  building: z.string().trim().optional(),
+  floor: z.string().trim().optional(),
   phone: z
     .string()
     .trim()

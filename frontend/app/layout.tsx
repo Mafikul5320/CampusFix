@@ -5,6 +5,7 @@ import {
   Playfair_Display,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import FloatingAiWidget from "@/components/ai/FloatingAiWidget";
 import QueryProvider from "@/providers/QueryProvider";
 import "./globals.css";
 
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${plusJakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} font-jakarta antialiased text-slate-900 bg-slate-50 overflow-x-hidden selection:bg-indigo-500 selection:text-white`}>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          {children}
+          <FloatingAiWidget />
+        </QueryProvider>
       </body>
     </html>
   );

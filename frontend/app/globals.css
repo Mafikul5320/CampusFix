@@ -646,13 +646,155 @@
   background: rgba(255, 255, 255, .15);
 }
 
+/* ── Ultra-Premium AI Assistant Orb ── */
+@keyframes ai-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ai-halo-breathe {
+  0%,
+  100% {
+    opacity: .62;
+    transform: scale(.96);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ai-radar-pulse {
+  0% {
+    transform: scale(.94);
+    opacity: .72;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes ai-sheen-move {
+  0%,
+  55% {
+    transform: translateX(-140%) rotate(25deg);
+  }
+
+  100% {
+    transform: translateX(180%) rotate(25deg);
+  }
+}
+
+@keyframes ai-bot-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes ai-pill-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes ai-eye-blink {
+  0%,
+  44%,
+  48%,
+  92%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  46%,
+  94% {
+    transform: scaleY(0.12);
+  }
+}
+
+.ai-spin-conic {
+  background: conic-gradient(
+    from 0deg,
+    #6366f1 0deg,
+    #38bdf8 90deg,
+    #22d3ee 160deg,
+    #a855f7 250deg,
+    #6366f1 360deg
+  );
+  animation: ai-spin-slow 4.2s linear infinite;
+}
+
+.ai-orbit-slow {
+  animation: ai-spin-slow 6.5s linear infinite;
+}
+
+.ai-halo-breathe {
+  animation: ai-halo-breathe 3.4s ease-in-out infinite;
+}
+
+.ai-radar-ring {
+  animation: ai-radar-pulse 2.8s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+
+.ai-sheen-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, .28) 50%,
+    transparent 100%
+  );
+  animation: ai-sheen-move 4.4s ease-in-out infinite;
+}
+
+.ai-bot-float {
+  animation: ai-bot-float 3s ease-in-out infinite;
+}
+
+.ai-pill-float {
+  animation: ai-pill-float 4.2s ease-in-out infinite;
+}
+
+.ai-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ai-eye-blink 5.2s ease-in-out infinite;
+}
+
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
 
   .hero-bg,
   .float-a,
   .float-b,
-  .ping-soft {
+  .ping-soft,
+  .ai-spin-conic,
+  .ai-orbit-slow,
+  .ai-halo-breathe,
+  .ai-radar-ring,
+  .ai-sheen-sweep,
+  .ai-bot-float,
+  .ai-pill-float,
+  .ai-eye-blink {
     animation: none;
   }
 
