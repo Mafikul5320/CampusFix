@@ -780,6 +780,29 @@
   animation: ai-eye-blink 5.2s ease-in-out infinite;
 }
 
+@keyframes ai-wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+
+.ai-wave-bar {
+  transform-origin: center;
+  animation: ai-wave 1.05s ease-in-out infinite;
+}
+
+.ai-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
 
@@ -794,7 +817,8 @@
   .ai-sheen-sweep,
   .ai-bot-float,
   .ai-pill-float,
-  .ai-eye-blink {
+  .ai-eye-blink,
+  .ai-wave-bar {
     animation: none;
   }
 
