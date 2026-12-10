@@ -748,6 +748,10 @@
   animation: ai-spin-slow 6.5s linear infinite;
 }
 
+.ai-orbit-reverse {
+  animation: ai-spin-slow 12s linear infinite reverse;
+}
+
 .ai-halo-breathe {
   animation: ai-halo-breathe 3.4s ease-in-out infinite;
 }
@@ -812,6 +816,7 @@
   .ping-soft,
   .ai-spin-conic,
   .ai-orbit-slow,
+  .ai-orbit-reverse,
   .ai-halo-breathe,
   .ai-radar-ring,
   .ai-sheen-sweep,
