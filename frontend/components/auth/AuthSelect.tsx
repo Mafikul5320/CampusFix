@@ -71,7 +71,7 @@ export default function AuthSelect({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={`w-full bg-white border-0 border-b ${
-          open ? "border-indigo-600" : "border-slate-200"
+          open ? "border-[#1E3A8A] ring-4 ring-blue-900/10 rounded-t-md" : "border-slate-200"
         } py-3 pl-8 pr-7 text-[15px] text-left outline-none transition flex items-center justify-between cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
       >
         <span className="pointer-events-none absolute left-0 text-slate-500 flex items-center">
@@ -83,7 +83,7 @@ export default function AuthSelect({
         <ChevronDown
           size={15}
           className={`absolute right-0 text-slate-400 transition-transform duration-200 ${
-            open ? "rotate-180 text-indigo-600" : ""
+            open ? "rotate-180 text-[#1E3A8A]" : ""
           }`}
         />
       </button>
@@ -106,12 +106,12 @@ export default function AuthSelect({
                 }}
                 className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between transition cursor-pointer ${
                   value === ""
-                    ? "bg-indigo-50 text-indigo-700 font-semibold"
+                    ? "bg-[#EFF6FF] text-[#1E3A8A] font-semibold"
                     : "bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <span>{placeholder}</span>
-                {value === "" && <Check size={14} className="text-indigo-600" />}
+                {value === "" && <Check size={14} className="text-[#1E3A8A]" />}
               </button>
             </li>
           )}
@@ -130,12 +130,12 @@ export default function AuthSelect({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between transition cursor-pointer ${
                     isSelected
-                      ? "bg-indigo-50 text-indigo-700 font-semibold"
-                      : "bg-white text-slate-800 hover:bg-indigo-50/70 hover:text-indigo-700"
+                      ? "bg-[#EFF6FF] text-[#1E3A8A] font-semibold"
+                      : "bg-white text-slate-800 hover:bg-blue-50/70 hover:text-[#1E3A8A]"
                   }`}
                 >
                   <span>{opt}</span>
-                  {isSelected && <Check size={14} className="text-indigo-600" />}
+                  {isSelected && <Check size={14} className="text-[#1E3A8A]" />}
                 </button>
               </li>
             );

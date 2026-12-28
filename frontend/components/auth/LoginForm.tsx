@@ -53,7 +53,7 @@ export default function LoginForm() {
     <div>
       <div className="mb-8">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Welcome <span className="text-gradient-dark">Back</span>
+          Welcome <span className="text-[#1E3A8A]">Back</span>
         </h1>
         <p className="text-sm text-slate-500 mt-2">
           Sign in to report campus issues and track progress in real time.
@@ -75,7 +75,7 @@ export default function LoginForm() {
             id="login-email"
             type="email"
             autoComplete="email"
-            placeholder="Enter Your Email"
+            placeholder="Enter your email"
             value={formData.email}
             onChange={(e) => updateField("email", e.target.value)}
             disabled={loginMutation.isPending}
@@ -93,7 +93,7 @@ export default function LoginForm() {
             id="login-password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Enter Password"
+            placeholder="Enter your password"
             value={formData.password}
             onChange={(e) => updateField("password", e.target.value)}
             disabled={loginMutation.isPending}
@@ -103,7 +103,7 @@ export default function LoginForm() {
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-0 text-slate-400 hover:text-indigo-600 transition cursor-pointer"
+            className="absolute right-0 text-slate-400 hover:text-[#1E3A8A] transition cursor-pointer"
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -114,7 +114,7 @@ export default function LoginForm() {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="w-4 h-4 rounded border-slate-300 accent-indigo-600 cursor-pointer"
+            className="w-4 h-4 rounded border-slate-300 accent-[#1E3A8A] cursor-pointer"
           />
           Remember me
         </label>
@@ -141,7 +141,7 @@ export default function LoginForm() {
         Don&apos;t have an account?{" "}
         <Link
           href="/register"
-          className="font-bold text-indigo-600 hover:text-indigo-700 hover:underline transition"
+          className="font-bold text-[#1E3A8A] hover:text-[#172554] hover:underline transition"
         >
           Create One
         </Link>

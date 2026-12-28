@@ -57,21 +57,32 @@ export const authClientService = {
   },
 
   async register(payload: IRegisterPayload): Promise<IAuthResponse> {
+    const cleanUniversityId = normalizeOptionalString(payload.universityId);
     const cleanPayload: IRegisterPayload = {
       name: payload.name.trim(),
-      email: payload.email.trim(),
+      email: payload.email.trim().toLowerCase(),
       password: payload.password,
-      universityId: normalizeOptionalString(payload.universityId),
+      universityId: cleanUniversityId,
       phone: normalizeOptionalString(payload.phone),
       department: normalizeOptionalString(payload.department),
       designation: normalizeOptionalString(payload.designation),
     };
 
-    return postJson<IAuthResponse, IRegisterPayload>(
-      "/api/v1/users/signup",
-      cleanPayload,
-      "Unable to create account. Please try again."
-    );
+    try {
+      return await postJson<IAuthResponse, IRegisterPayload>(
+        "/api/v1/users/signup",
+        cleanPayload,
+        "Unable to create account. Please try again."
+      );
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "";
+      if (cleanUniversityId && msg === "Failed to create user") {
+        throw new Error(
+          "Registration failed. That University ID may already be registered to another account."
+        );
+      }
+      throw error;
+    }
   },
 
   async logout(): Promise<void> {

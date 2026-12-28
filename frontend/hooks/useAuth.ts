@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClientService } from "@/services/auth.client";
+import { uploadClientService } from "@/services/upload.client";
 import {
   IAuthResponse,
   IAuthUser,
@@ -50,12 +51,37 @@ export function useLoginMutation() {
   });
 }
 
+export interface IRegisterSubmission extends IRegisterPayload {
+  avatarFile?: File | null;
+}
+
 export function useRegisterMutation() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  return useMutation<IAuthResponse, Error, IRegisterPayload>({
-    mutationFn: authClientService.register,
+  return useMutation<IAuthResponse, Error, IRegisterSubmission>({
+    mutationFn: async ({ avatarFile, ...payload }) => {
+      const response = await authClientService.register(payload);
+
+      if (avatarFile) {
+        try {
+          const urls = await uploadClientService.uploadImages([avatarFile]);
+          const uploadedUrl = urls[0];
+          if (uploadedUrl) {
+            const updatedUser = await authClientService.updateProfile({
+              image: uploadedUrl,
+            });
+            return { ...response, user: updatedUser };
+          }
+        } catch {
+          toast.warning(
+            "Account created, but your profile photo could not be uploaded right now. You can add it from Profile."
+          );
+        }
+      }
+
+      return response;
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, data.user);
       queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });

@@ -9,9 +9,53 @@ import { generateToken } from "../../shared/jwt";
 import { safeUserSelect } from "../../shared/prismaSelects";
 import { ISignInPayload, ISignUpPayload, IUpdateProfilePayload } from "./user.validation";
 
+const cleanOptionalField = (val?: string): string | undefined => {
+    const trimmed = val?.trim();
+    return trimmed ? trimmed : undefined;
+};
+
 const signUpService = async (payload: ISignUpPayload, req: Request) => {
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    const normalizedUniversityId = cleanOptionalField(payload.universityId);
+
+    const existingByEmail = await prisma.user.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
+    });
+    if (existingByEmail) {
+        throw new AppError(
+            status.CONFLICT,
+            "An account with this email already exists. Please sign in or use another email.",
+        );
+    }
+
+    if (normalizedUniversityId) {
+        const existingByUnivId = await prisma.user.findUnique({
+            where: { universityId: normalizedUniversityId },
+            select: { id: true },
+        });
+        if (existingByUnivId) {
+            throw new AppError(
+                status.CONFLICT,
+                "This University ID is already registered to another account.",
+            );
+        }
+    }
+
+    const cleanBody: ISignUpPayload = {
+        name: payload.name.trim(),
+        email: normalizedEmail,
+        password: payload.password,
+        universityId: normalizedUniversityId,
+        phone: cleanOptionalField(payload.phone),
+        department: cleanOptionalField(payload.department),
+        designation: cleanOptionalField(payload.designation),
+        building: cleanOptionalField(payload.building),
+        floor: cleanOptionalField(payload.floor),
+    };
+
     const { response, headers } = await auth.api.signUpEmail({
-        body: payload,
+        body: cleanBody,
         headers: fromNodeHeaders(req.headers),
         returnHeaders: true,
     });

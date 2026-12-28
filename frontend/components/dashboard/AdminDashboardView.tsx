@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Award, Loader2, Ticket, UserCheck } from "lucide-react";
+import { AlertCircle, Award, Loader2, Ticket, UserCheck, Users } from "lucide-react";
 import AdminAnalyticsSection from "@/components/dashboard/AdminAnalyticsSection";
 import AdminUsersSection from "@/components/dashboard/AdminUsersSection";
 import AdminVolunteerApplicationsSection from "@/components/dashboard/AdminVolunteerApplicationsSection";
 import { DashboardTab } from "@/components/dashboard/Sidebar";
+import AnimatedCounter from "@/components/ui/motion/AnimatedCounter";
+import KpiMineralCard from "@/components/ui/motion/KpiMineralCard";
+import StaggerContainer from "@/components/ui/motion/StaggerContainer";
+import StaggerItem from "@/components/ui/motion/StaggerItem";
 import { useAdminAnalyticsQuery, useAdminUsersQuery } from "@/hooks/useAdmin";
 import { useAssignTicketMutation, useTicketsQuery } from "@/hooks/useTickets";
 import { useVolunteerApplicationsQuery } from "@/hooks/useVolunteer";
@@ -74,6 +78,9 @@ export default function AdminDashboardView({
     null;
 
   const effectiveStaffId = selectedStaffId || staffList[0]?.id || "";
+  const unassignedCount = tickets.filter(
+    (t) => !t.assignedStaffId && t.status !== "CLOSED"
+  ).length;
 
   const handleAssignSubmit = () => {
     if (!dispatchTicket || !effectiveStaffId) return;
@@ -93,8 +100,8 @@ export default function AdminDashboardView({
           <div className="flex items-center gap-2.5 text-xs font-extrabold text-amber-900">
             <Award size={16} className="text-amber-600 shrink-0" />
             <span>
-              {pendingVolunteersCount} student volunteer application
-              {pendingVolunteersCount > 1 ? "s" : ""} waiting for Admin approval
+              {pendingVolunteersCount} student application
+              {pendingVolunteersCount > 1 ? "s" : ""} for Campus Support Volunteer awaiting review
             </span>
           </div>
           <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200/70 text-amber-900">
@@ -110,19 +117,91 @@ export default function AdminDashboardView({
         />
       )}
 
+      {activeTab === "tickets" && (
+        <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <StaggerItem>
+            <KpiMineralCard
+              label="Ready to Dispatch"
+              value={
+                ticketsQuery.isLoading ? (
+                  "–"
+                ) : (
+                  <AnimatedCounter value={assignableTickets.length} />
+                )
+              }
+              subtitle="Assignable queue items"
+              icon={Ticket}
+              tone="sapphire"
+              variant="orbits"
+            />
+          </StaggerItem>
+
+          <StaggerItem>
+            <KpiMineralCard
+              label="Unassigned Open"
+              value={
+                ticketsQuery.isLoading ? (
+                  "–"
+                ) : (
+                  <AnimatedCounter value={unassignedCount} />
+                )
+              }
+              subtitle="Needs staff dispatch"
+              icon={AlertCircle}
+              tone="rose"
+              variant="contours"
+            />
+          </StaggerItem>
+
+          <StaggerItem>
+            <KpiMineralCard
+              label="Active Staff"
+              value={
+                staffQuery.isLoading ? (
+                  "–"
+                ) : (
+                  <AnimatedCounter value={staffList.length} />
+                )
+              }
+              subtitle="Available field staff"
+              icon={Users}
+              tone="indigo"
+              variant="prism"
+            />
+          </StaggerItem>
+
+          <StaggerItem>
+            <KpiMineralCard
+              label="Volunteer Review"
+              value={
+                pendingVolunteersQuery.isLoading ? (
+                  "–"
+                ) : (
+                  <AnimatedCounter value={pendingVolunteersCount} />
+                )
+              }
+              subtitle="Pending applications"
+              icon={Award}
+              tone="teal"
+              variant="rosette"
+            />
+          </StaggerItem>
+        </StaggerContainer>
+      )}
+
       {activeTab !== "users" && activeTab !== "volunteers" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left 5 Cols: Dispatch & Staff Assignment Card */}
           <div className="lg:col-span-5 dash-card p-6 space-y-5">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
-                Smart Routing &amp; Dispatch
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
+                Ticket Dispatch
               </span>
               <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
                 Assign Staff
               </h2>
               <p className="text-xs text-slate-400">
-                Select an Open, Reopened, or Assigned ticket and dispatch to active staff
+                Select an Open, Reopened, or Assigned ticket to dispatch to active staff
               </p>
             </div>
 
@@ -134,7 +213,7 @@ export default function AdminDashboardView({
               <>
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-indigo-600">
+                    <span className="text-xs font-extrabold text-[#1E3A8A]">
                       #{dispatchTicket.ticketCode}
                     </span>
                     <span
@@ -164,7 +243,7 @@ export default function AdminDashboardView({
                       value={effectiveStaffId}
                       onChange={(e) => setSelectedStaffId(e.target.value)}
                       disabled={staffList.length === 0 || assignMutation.isPending}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                     >
                       {staffList.length === 0 ? (
                         <option value="">No active staff accounts found</option>
@@ -190,7 +269,7 @@ export default function AdminDashboardView({
                         setOverridePriority(e.target.value as TicketPriority | "")
                       }
                       disabled={assignMutation.isPending}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                     >
                       <option value="">Keep current ({dispatchTicket.priority})</option>
                       {TICKET_PRIORITIES.map((p) => (
@@ -222,13 +301,12 @@ export default function AdminDashboardView({
                             </span>
                             <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${
-                                  count >= 5
-                                    ? "bg-rose-500"
-                                    : count >= 3
-                                      ? "bg-amber-500"
-                                      : "bg-emerald-500"
-                                }`}
+                                className={`h-full rounded-full ${count >= 5
+                                  ? "bg-rose-500"
+                                  : count >= 3
+                                    ? "bg-amber-500"
+                                    : "bg-emerald-500"
+                                  }`}
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -246,14 +324,14 @@ export default function AdminDashboardView({
                   type="button"
                   disabled={!effectiveStaffId || assignMutation.isPending}
                   onClick={handleAssignSubmit}
-                  className="w-full py-3.5 rounded-xl btn-primary text-white font-extrabold text-xs shadow-lg inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full py-3.5 rounded-xl btn-primary text-white font-extrabold text-xs shadow-lg inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
                   {assignMutation.isPending ? (
                     <Loader2 size={15} className="animate-spin" />
                   ) : (
                     <UserCheck size={15} />
                   )}
-                  Assign Ticket &amp; Start SLA Timer
+                  Assign Staff
                 </button>
               </>
             )}
@@ -311,11 +389,30 @@ export default function AdminDashboardView({
                 ))}
               </div>
             ) : tickets.length === 0 ? (
-              <div className="p-10 text-center text-slate-400">
-                <Ticket size={24} className="mx-auto mb-2 opacity-60" />
-                <p className="text-xs font-semibold">
-                  No tickets match your current filters.
+              <div className="p-10 text-center space-y-2.5">
+                <Ticket size={26} className="mx-auto text-slate-300" />
+                <p className="text-sm font-extrabold text-slate-800">
+                  {statusFilter || categoryFilter
+                    ? "No tickets match your current filters"
+                    : "No campus tickets yet"}
                 </p>
+                <p className="text-xs text-slate-400">
+                  {statusFilter || categoryFilter
+                    ? "Try clearing the status or category filter to view all tickets."
+                    : "Submitted campus issues from students and faculty will appear here."}
+                </p>
+                {(statusFilter || categoryFilter) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter("");
+                      setCategoryFilter("");
+                    }}
+                    className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-extrabold transition cursor-pointer"
+                  >
+                    Clear Filters
+                  </button>
+                )}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -339,7 +436,7 @@ export default function AdminDashboardView({
                           className="hover:bg-slate-50/90 transition cursor-pointer"
                         >
                           <td className="py-3.5 px-5">
-                            <span className="font-extrabold text-indigo-600 block">
+                            <span className="font-extrabold text-[#1E3A8A] block">
                               #{t.ticketCode}
                             </span>
                             <p className="font-extrabold text-slate-900 truncate max-w-[180px]">
@@ -374,7 +471,7 @@ export default function AdminDashboardView({
                               <button
                                 type="button"
                                 onClick={() => setSelectedTicketId(t.id)}
-                                className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white text-[11px] font-extrabold transition cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-[#1E3A8A] text-[#1E3A8A] hover:text-white text-[11px] font-extrabold transition cursor-pointer"
                               >
                                 Select
                               </button>

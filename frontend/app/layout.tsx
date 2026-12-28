@@ -47,7 +47,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${plusJakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} font-jakarta antialiased text-slate-900 bg-slate-50 overflow-x-hidden selection:bg-indigo-500 selection:text-white`}>
+      <body
+        className={`${plusJakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} font-jakarta antialiased text-slate-900 bg-[#F7F9FC] overflow-x-hidden selection:bg-[#1E3A8A] selection:text-white`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-50 overflow-hidden"
+        >
+          <div className="absolute -top-32 -left-24 h-[34rem] w-[34rem] rounded-full bg-[#DBEAFE]/35 blur-3xl" />
+          <div className="absolute -top-24 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#FEF3C7]/25 blur-3xl" />
+        </div>
         <QueryProvider>
           {children}
           <FloatingAiWidget />

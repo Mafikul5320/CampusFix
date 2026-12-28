@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useLogoutMutation, useSessionQuery } from "@/hooks/useAuth";
 
@@ -30,6 +31,7 @@ function getInitials(name: string): string {
 
 export default function Navbar({ variant = "transparent" }: NavbarProps) {
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -47,7 +49,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
   const isLight = variant === "light" || scrolled || menuOpen;
 
   const navClasses = isLight
-    ? "fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl backdrop-saturate-150 border-b border-slate-200/70 shadow-[0_8px_32px_-12px_rgba(49,46,129,0.12)] transition-all duration-300"
+    ? "fixed top-0 inset-x-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 shadow-[0_4px_20px_-10px_rgba(30,58,138,0.12)] transition-all duration-300"
     : "fixed top-0 inset-x-0 z-50 border-b border-transparent transition-all duration-300";
 
   const handleLogout = () => {
@@ -59,22 +61,21 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
     <nav id={isLight ? "navbar-light" : "navbar"} className={navClasses}>
       <div className="w-10/12 mx-auto flex items-center justify-between px-5 md:px-8 py-4">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5 group">
           <Image
             src="/logo.png"
             alt="CampusFix logo"
             width={40}
             height={40}
             unoptimized
-            className="w-10 h-10 object-contain shrink-0"
+            className="w-10 h-10 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
           <span
-            className={`text-xl font-extrabold tracking-tight ${
-              isLight ? "text-slate-900" : "text-white"
-            }`}
+            className={`text-xl font-extrabold tracking-tight ${isLight ? "text-slate-900" : "text-white"
+              }`}
           >
             Campus
-            <span className={isLight ? "text-gradient-dark" : "text-gradient"}>
+            <span className={isLight ? "text-[#1E3A8A]" : "text-[#F3DC9B]"}>
               Fix
             </span>
           </span>
@@ -82,8 +83,8 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
 
         {/* Desktop nav */}
         <div
-          className={`hidden md:flex items-center gap-9 text-sm font-semibold ${
-            isLight ? "text-slate-600" : "text-white/80"
+          className={`hidden md:flex items-center gap-2 text-sm font-semibold ${
+            isLight ? "text-slate-600" : "text-white/85"
           }`}
         >
           {NAV_LINKS.map((link) => {
@@ -92,16 +93,31 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`nav-link transition ${
+                className={`relative px-3.5 py-2 rounded-full transition-colors ${
                   isLight
                     ? isActive
-                      ? "text-indigo-600 font-bold"
-                      : "hover:text-indigo-600"
+                      ? "text-[#1E3A8A] font-bold"
+                      : "hover:text-[#1E3A8A]"
                     : isActive
                       ? "text-white font-bold"
                       : "hover:text-white"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-indicator"
+                    transition={
+                      prefersReduced
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 380, damping: 32 }
+                    }
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isLight
+                        ? "bg-[#EFF6FF] border border-blue-200/70"
+                        : "bg-white/15 border border-white/25 backdrop-blur-md"
+                    }`}
+                  />
+                )}
                 {link.label}
               </Link>
             );
@@ -113,7 +129,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
           {isLoading ? (
             <div
               className={`h-10 w-44 rounded-full animate-pulse ${
-                isLight ? "bg-slate-200/70" : "bg-white/10"
+                isLight ? "bg-slate-200/70" : "bg-white/15"
               }`}
               aria-hidden="true"
             />
@@ -122,11 +138,11 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
               <div
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${
                   isLight
-                    ? "bg-slate-100 text-slate-700 border border-slate-200"
-                    : "glass text-white/90"
+                    ? "bg-slate-100/90 text-slate-700 border border-slate-200"
+                    : "glass text-white/95"
                 }`}
               >
-                <span className="w-6 h-6 rounded-full btn-primary text-white text-[10px] font-extrabold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#1E3A8A] text-white text-[10px] font-extrabold flex items-center justify-center ring-1 ring-[#D4AF37]/50">
                   {getInitials(user.name)}
                 </span>
                 <span className="max-w-[110px] truncate">{user.name}</span>
@@ -147,8 +163,8 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                 aria-label="Sign out"
                 className={`px-4 py-2.5 text-sm font-bold rounded-full inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 ${
                   isLight
-                    ? "bg-white/80 text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
-                    : "glass text-white hover:bg-rose-500/20 hover:text-rose-200"
+                    ? "bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                    : "glass text-white hover:bg-rose-500/20 hover:text-rose-100"
                 }`}
               >
                 <LogOut size={14} />
@@ -161,7 +177,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                 href="/login"
                 className={
                   isLight
-                    ? "px-5 py-2.5 text-sm font-bold text-slate-700 rounded-full bg-white/80 border border-slate-200/90 shadow-xs hover:border-indigo-300 hover:text-indigo-600 transition"
+                    ? "btn-secondary px-5 py-2.5 text-sm font-bold rounded-full"
                     : "px-5 py-2.5 text-sm font-bold text-white rounded-full glass hover:bg-white/20 transition"
                 }
               >
@@ -181,7 +197,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
         <button
           className={
             isLight
-              ? "md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/80 border border-slate-200 text-slate-700 hover:text-indigo-600 transition"
+              ? "md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#1E3A8A] transition"
               : "md:hidden w-10 h-10 flex items-center justify-center rounded-xl glass text-white"
           }
           aria-label="Toggle menu"
@@ -198,7 +214,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
           <div
             className={
               isLight
-                ? "rounded-2xl p-5 flex flex-col gap-4 bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-xl text-slate-800 font-semibold"
+                ? "rounded-2xl p-5 flex flex-col gap-4 bg-white/95 backdrop-blur-xl border border-slate-200/85 shadow-xl text-slate-800 font-semibold"
                 : "glass rounded-2xl p-5 flex flex-col gap-4 text-white font-semibold"
             }
           >
@@ -207,16 +223,22 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                 key={link.href}
                 href={link.href}
                 onClick={closeMenu}
-                className={isLight ? "hover:text-indigo-600 transition" : ""}
+                className={
+                  isLight
+                    ? pathname === link.href
+                      ? "text-[#1E3A8A] font-bold"
+                      : "hover:text-[#1E3A8A] transition"
+                    : ""
+                }
               >
                 {link.label}
               </Link>
             ))}
 
             {!isLoading && user ? (
-              <div className="space-y-3 pt-2 border-t border-white/15">
+              <div className="space-y-3 pt-2 border-t border-slate-200/30">
                 <div className="flex items-center gap-2.5 text-xs">
-                  <span className="w-7 h-7 rounded-full btn-primary text-white text-[11px] font-extrabold flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-[#1E3A8A] text-white text-[11px] font-extrabold flex items-center justify-center ring-1 ring-[#D4AF37]/50">
                     {getInitials(user.name)}
                   </span>
                   <div className="min-w-0">
@@ -240,7 +262,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                     className={`flex-1 text-center py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                       isLight
                         ? "bg-rose-50 text-rose-600 border border-rose-200"
-                        : "glass text-rose-200"
+                        : "glass text-rose-100"
                     }`}
                   >
                     <LogOut size={14} />
@@ -255,7 +277,7 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                   onClick={closeMenu}
                   className={
                     isLight
-                      ? "flex-1 text-center py-2.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200"
+                      ? "flex-1 text-center py-2.5 rounded-full btn-secondary"
                       : "flex-1 text-center py-2.5 rounded-full glass"
                   }
                 >

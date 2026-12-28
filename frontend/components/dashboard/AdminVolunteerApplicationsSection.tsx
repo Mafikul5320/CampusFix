@@ -73,7 +73,7 @@ export default function AdminVolunteerApplicationsSection() {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <Award size={18} className="text-indigo-600" />
+              <Award size={18} className="text-[#8A6518]" />
               Volunteer Applications
             </h3>
             {pendingTotal > 0 && (
@@ -83,7 +83,7 @@ export default function AdminVolunteerApplicationsSection() {
             )}
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Review student volunteer requests and promote qualified applicants to Staff
+            Review student applications and onboard approved Campus Support Volunteers
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export default function AdminVolunteerApplicationsSection() {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                   active
                     ? "btn-primary text-white border-transparent"
-                    : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-[#1E3A8A]"
                 }`}
               >
                 {label}
@@ -120,14 +120,25 @@ export default function AdminVolunteerApplicationsSection() {
           {listQuery.error?.message || "Failed to load volunteer applications."}
         </div>
       ) : applications.length === 0 ? (
-        <div className="p-10 text-center space-y-2">
+        <div className="p-10 text-center space-y-2.5">
           <Award size={26} className="mx-auto text-slate-300" />
           <p className="text-sm font-extrabold text-slate-800">
             No volunteer applications found
           </p>
           <p className="text-xs text-slate-400">
-            Student applications to join Campus Support will appear here.
+            {statusFilter
+              ? `There are no ${statusFilter.toLowerCase()} volunteer applications right now.`
+              : "Student applications to join Campus Support will appear here."}
           </p>
+          {statusFilter && (
+            <button
+              type="button"
+              onClick={() => setStatusFilter("")}
+              className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-extrabold transition cursor-pointer"
+            >
+              Clear Filter
+            </button>
+          )}
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -150,7 +161,7 @@ export default function AdminVolunteerApplicationsSection() {
                     >
                       {app.status}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700">
+                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-[#1E3A8A] border border-blue-100">
                       {app.department}
                     </span>
                     {app.user.universityId && (
@@ -183,7 +194,7 @@ export default function AdminVolunteerApplicationsSection() {
                     <button
                       type="button"
                       onClick={() => setPreviewIdUrl(app.idCardUrl!)}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-extrabold transition cursor-pointer"
                     >
                       <ExternalLink size={12} />
                       <span>Preview Student ID Card</span>
@@ -212,7 +223,7 @@ export default function AdminVolunteerApplicationsSection() {
                       }
                       disabled={isReviewing}
                       placeholder="Optional admin note / feedback..."
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -226,7 +237,7 @@ export default function AdminVolunteerApplicationsSection() {
                         ) : (
                           <UserCheck size={13} />
                         )}
-                        <span>Approve (Staff)</span>
+                        <span>Approve Volunteer</span>
                       </button>
 
                       <button
@@ -245,7 +256,7 @@ export default function AdminVolunteerApplicationsSection() {
                     {app.status === "APPROVED" ? (
                       <>
                         <Check size={15} className="text-emerald-600" />
-                        <span>Promoted to Staff</span>
+                        <span>Campus Support Volunteer</span>
                       </>
                     ) : (
                       <>

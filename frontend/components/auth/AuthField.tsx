@@ -1,7 +1,7 @@
 import { AlertCircle } from "lucide-react";
 
 export const AUTH_INPUT_BASE =
-  "w-full bg-transparent border-0 border-b border-slate-200 py-3 pl-8 pr-4 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-600 disabled:opacity-60";
+  "w-full bg-transparent border-0 border-b border-slate-200 py-3 pl-8 pr-4 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10 rounded-t-md disabled:opacity-60";
 
 interface AuthFieldProps {
   id: string;

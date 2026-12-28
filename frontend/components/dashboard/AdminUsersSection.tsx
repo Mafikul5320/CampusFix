@@ -2,12 +2,28 @@
 
 import { useState } from "react";
 import { Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { useAdminUsersQuery, useUpdateUserRoleMutation } from "@/hooks/useAdmin";
 import { UserRole } from "@/types/auth";
 
 interface AdminUsersSectionProps {
   currentAdminId: string;
 }
+
+type PendingUserAction =
+  | {
+    kind: "role";
+    userId: string;
+    userName: string;
+    fromRole: UserRole;
+    toRole: UserRole;
+  }
+  | {
+    kind: "status";
+    userId: string;
+    userName: string;
+    nextActive: boolean;
+  };
 
 const ROLE_OPTIONS: UserRole[] = ["USER", "STAFF", "ADMIN"];
 
@@ -16,6 +32,8 @@ export default function AdminUsersSection({
 }: AdminUsersSectionProps) {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "">("");
+  const [pendingAction, setPendingAction] =
+    useState<PendingUserAction | null>(null);
 
   const { data, isLoading, isError, error } = useAdminUsersQuery({
     search: search.trim() || undefined,
@@ -25,17 +43,35 @@ export default function AdminUsersSection({
   const updateUserMutation = useUpdateUserRoleMutation();
 
   const users = data?.users ?? [];
+  const hasFilters = Boolean(search.trim() || roleFilter);
+
+  const handleConfirmPendingAction = () => {
+    if (!pendingAction) return;
+
+    updateUserMutation.mutate(
+      {
+        id: pendingAction.userId,
+        payload:
+          pendingAction.kind === "role"
+            ? { role: pendingAction.toRole }
+            : { isActive: pendingAction.nextActive },
+      },
+      {
+        onSettled: () => setPendingAction(null),
+      }
+    );
+  };
 
   return (
     <div className="dash-card overflow-hidden">
       <div className="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-            <ShieldCheck size={17} className="text-indigo-600" />
-            Users &amp; Role Management
+            <ShieldCheck size={17} className="text-[#1E3A8A]" />
+            Users &amp; Permissions
           </h3>
           <p className="text-xs text-slate-400">
-            Promote staff, adjust roles, or activate/deactivate accounts
+            Manage campus accounts, staff access levels, and active status
           </p>
         </div>
 
@@ -50,14 +86,14 @@ export default function AdminUsersSection({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email, ID..."
-              className="rounded-full bg-slate-100 border border-slate-200 pl-8 pr-3.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-indigo-400"
+              className="rounded-full bg-slate-100 border border-slate-200 pl-8 pr-3.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A]"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as UserRole | "")}
-            className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400"
+            className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#1E3A8A]"
           >
             <option value="">All Roles</option>
             {ROLE_OPTIONS.map((r) => (
@@ -80,8 +116,25 @@ export default function AdminUsersSection({
           {error?.message || "Failed to load users."}
         </div>
       ) : users.length === 0 ? (
-        <div className="p-8 text-center text-xs font-semibold text-slate-400">
-          No users match the current filter.
+        <div className="p-10 text-center space-y-2.5">
+          <p className="text-sm font-extrabold text-slate-800">
+            No users match the current filter
+          </p>
+          <p className="text-xs text-slate-400">
+            Try clearing your search query or switching the role filter.
+          </p>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setRoleFilter("");
+              }}
+              className="mt-1 px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-extrabold transition cursor-pointer"
+            >
+              Clear Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -104,7 +157,7 @@ export default function AdminUsersSection({
                       <p className="font-extrabold text-slate-900">
                         {u.name}{" "}
                         {isSelf && (
-                          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-600">
+                          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-50 text-[#1E3A8A] border border-blue-100">
                             You
                           </span>
                         )}
@@ -125,13 +178,18 @@ export default function AdminUsersSection({
                       <select
                         value={u.role}
                         disabled={isSelf || updateUserMutation.isPending}
-                        onChange={(e) =>
-                          updateUserMutation.mutate({
-                            id: u.id,
-                            payload: { role: e.target.value as UserRole },
-                          })
-                        }
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-800 outline-none focus:border-indigo-500 disabled:opacity-50"
+                        onChange={(e) => {
+                          const nextRole = e.target.value as UserRole;
+                          if (nextRole === u.role) return;
+                          setPendingAction({
+                            kind: "role",
+                            userId: u.id,
+                            userName: u.name,
+                            fromRole: u.role as UserRole,
+                            toRole: nextRole,
+                          });
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-800 outline-none focus:border-[#1E3A8A] disabled:opacity-50"
                       >
                         {ROLE_OPTIONS.map((r) => (
                           <option key={r} value={r}>
@@ -152,16 +210,17 @@ export default function AdminUsersSection({
                         type="button"
                         disabled={isSelf || updateUserMutation.isPending}
                         onClick={() =>
-                          updateUserMutation.mutate({
-                            id: u.id,
-                            payload: { isActive: !u.isActive },
+                          setPendingAction({
+                            kind: "status",
+                            userId: u.id,
+                            userName: u.name,
+                            nextActive: !u.isActive,
                           })
                         }
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                          u.isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
-                            : "bg-rose-50 text-rose-600 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200"
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${u.isActive
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                          : "bg-rose-50 text-rose-600 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200"
+                          }`}
                       >
                         {u.isActive ? (
                           <>
@@ -181,6 +240,41 @@ export default function AdminUsersSection({
           </table>
         </div>
       )}
+
+      <ConfirmActionDialog
+        isOpen={Boolean(pendingAction)}
+        onClose={() => setPendingAction(null)}
+        onConfirm={handleConfirmPendingAction}
+        title={
+          pendingAction?.kind === "role"
+            ? `Change Role for ${pendingAction.userName}?`
+            : pendingAction?.nextActive
+              ? `Reactivate ${pendingAction.userName}?`
+              : `Deactivate ${pendingAction?.userName}?`
+        }
+        description={
+          pendingAction?.kind === "role"
+            ? `This will update ${pendingAction.userName}'s access level from ${pendingAction.fromRole} to ${pendingAction.toRole} immediately.`
+            : pendingAction?.nextActive
+              ? `${pendingAction.userName} will regain access to sign in and use CampusFix.`
+              : `${pendingAction?.userName} will be signed out and blocked from accessing CampusFix until reactivated.`
+        }
+        confirmLabel={
+          pendingAction?.kind === "role"
+            ? `Change to ${pendingAction.toRole}`
+            : pendingAction?.nextActive
+              ? "Activate Account"
+              : "Deactivate Account"
+        }
+        variant={
+          pendingAction?.kind === "status" && !pendingAction.nextActive
+            ? "danger"
+            : pendingAction?.kind === "status" && pendingAction.nextActive
+              ? "primary"
+              : "warning"
+        }
+        isPending={updateUserMutation.isPending}
+      />
     </div>
   );
 }

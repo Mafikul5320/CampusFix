@@ -36,78 +36,78 @@ const ROLE_PROFILES: RoleProfile[] = [
   {
     key: "USER",
     title: "Students & Teachers",
-    subtitle: "Campus Reporters",
-    badge: "USER Scope",
+    subtitle: "Student & Faculty Portal",
+    badge: "Reporter Portal",
     icon: GraduationCap,
-    accent: "from-indigo-500 to-blue-500",
+    accent: "bg-blue-50/85 border-blue-100/90 text-[#1E3A8A] ring-1 ring-inset ring-white/85",
     summary:
-      "Report broken lab equipment, AC faults, Wi-Fi dead zones, or classroom issues with photos and exact room coordinates in under two minutes.",
+      "Report broken equipment, AC faults, Wi-Fi dead zones, or classroom issues with photos—or apply to become a Campus Support Volunteer.",
     capabilities: [
-      "Submit multi-photo tickets with Building, Floor & Room precision",
-      "Track live progress from Open to Assigned, In Progress, and Resolved",
-      "Chat directly with the assigned maintenance technician on the ticket thread",
-      "Approve completed fixes with 1–5 star ratings or reopen if still broken",
+      "Submit multi-photo issues or use the AI Photo-to-Ticket Assistant",
+      "Track live progress from Open and Assigned to Awaiting Verification",
+      "Chat directly with the assigned maintenance technician on each ticket",
+      "Approve fixes with 1–5 star ratings or reopen if further work is needed",
     ],
-    routePreview: "/dashboard · My Tickets & Live Reporter Portal",
+    routePreview: "/dashboard · Student & Faculty Portal",
   },
   {
     key: "STAFF",
-    title: "Maintenance Staff",
-    subtitle: "Field Technicians",
-    badge: "STAFF Scope",
+    title: "Maintenance & Volunteers",
+    subtitle: "Maintenance Workbench",
+    badge: "Staff Portal",
     icon: Wrench,
-    accent: "from-cyan-500 to-teal-500",
+    accent: "bg-teal-50/85 border-teal-200/80 text-teal-700 ring-1 ring-inset ring-white/85",
     summary:
-      "Dedicated split workflow separating triage from execution so campus technicians always know which urgent repair comes next.",
+      "Dedicated queue and workbench workflows so campus staff and Campus Support Volunteers resolve tasks and earn verified credit-hour certificates.",
     capabilities: [
-      "Triage tasks by urgency, category, and reopen notes in Assigned Queue",
-      "Execute repairs step-by-step inside Staff Workbench with quick templates",
-      "Inspect reporter Before-Repair photos and contact info right in the workspace",
-      "Upload After-Repair evidence photos before requesting reporter verification",
+      "Filter tasks by urgency, category, and reopen notes in Assigned Queue",
+      "Execute repairs step-by-step inside Maintenance Workbench with templates",
+      "Upload after-repair evidence photos before requesting reporter verification",
+      "Claim verifiable Bronze, Silver, and Gold QR certificates from closed tickets",
     ],
     routePreview: "/dashboard (Workbench) + /dashboard/assigned-queue",
   },
   {
     key: "ADMIN",
-    title: "System Administrators",
-    subtitle: "Campus Operations",
-    badge: "ADMIN Scope",
+    title: "Operations Administrators",
+    subtitle: "Operations Console",
+    badge: "Admin Console",
     icon: UserCog,
-    accent: "from-violet-500 to-indigo-600",
+    accent: "bg-[#FDF8EC] border-[#EBD8A7] text-[#8A6518] ring-1 ring-inset ring-white/90",
     summary:
-      "Full campus-wide visibility to balance technician workloads, override ticket priorities, track bottlenecks, and govern RBAC access.",
+      "Full campus-wide visibility to balance technician workloads, set ticket priorities, approve volunteer applications, and manage user accounts.",
     capabilities: [
-      "Live analytics across Open, Active, Resolved, Category & Priority metrics",
-      "Smart staff dispatch showing real-time active ticket loads per technician",
-      "Govern user roles (USER / STAFF / ADMIN), designations & account status",
-      "Create and dispatch high-priority campus tickets on behalf of departments",
+      "Live analytics across Open, Active, Awaiting Verification & Category metrics",
+      "Workload-aware dispatch showing active ticket counts per technician",
+      "Review volunteer applications and promote students to Campus Support Volunteer",
+      "Manage account roles and active status across campus departments",
     ],
-    routePreview: "/dashboard · System Overview, Dispatch & RBAC Control",
+    routePreview: "/dashboard · Operations Console",
   },
 ];
 
 const CORE_PILLARS = [
   {
     icon: Eye,
-    title: "Radical Transparency",
-    desc: "Every issue receives a permanent #NUB ticket code and an immutable timeline — nothing gets buried in verbal requests or emails.",
-    gradient: "from-indigo-500 to-blue-500",
+    title: "Clear Visibility",
+    desc: "Every issue receives a permanent #NUB ticket code and full status history so nothing gets lost in verbal requests.",
+    gradient: "bg-blue-50/85 border-blue-100/90 text-[#1E3A8A] ring-1 ring-inset ring-white/85",
   },
   {
     icon: ShieldCheck,
-    title: "Strict Accountability",
-    desc: "Repairs aren't truly finished until the staff uploads proof and the student or teacher verifies the fix.",
-    gradient: "from-cyan-500 to-teal-500",
+    title: "Verified Closure",
+    desc: "Fixes are only closed after staff upload after-repair proof and the reporter confirms the problem is solved.",
+    gradient: "bg-teal-50/85 border-teal-200/80 text-teal-700 ring-1 ring-inset ring-white/85",
   },
   {
     icon: Clock,
-    title: "Measurable Speed",
-    desc: "Priority tiers and workload-aware dispatching route Critical lab and electrical emergencies to available staff fast.",
-    gradient: "from-amber-400 to-orange-500",
+    title: "Priority Turnaround",
+    desc: "Priority tiers and workload-aware dispatching route Critical lab and electrical issues to available staff fast.",
+    gradient: "bg-[#FDF8EC] border-[#EBD8A7] text-[#8A6518] ring-1 ring-inset ring-white/90",
   },
 ];
 
-const SLA_TIERS = [
+const RESPONSE_TARGETS = [
   {
     tier: "Critical",
     window: "2 Hours Target",
@@ -116,14 +116,14 @@ const SLA_TIERS = [
   },
   {
     tier: "High",
-    window: "6 Hours Target",
-    examples: "Classroom projector failures, Wi-Fi blackouts, AC faults",
+    window: "8 Hours Target",
+    examples: "Classroom projector failures, Wi-Fi outages, AC faults",
     cls: "bg-orange-50 border-orange-200 text-orange-700",
   },
   {
     tier: "Medium",
     window: "24 Hours Target",
-    examples: "Broken desks, lighting flickering, plumbing minor leaks",
+    examples: "Broken desks, flickering lights, minor plumbing leaks",
     cls: "bg-amber-50 border-amber-200 text-amber-700",
   },
   {
@@ -144,16 +144,16 @@ export default function AboutContent() {
       {/* Overlapping Mission Card */}
       <section className="relative z-20 -mt-24 px-4 md:px-8 max-w-7xl mx-auto">
         <ScrollReveal>
-          <div className="bg-white/95 rounded-[2rem] border border-slate-200/80 shadow-[0_40px_90px_-30px_rgba(15,23,42,.25)] p-7 md:p-12 backdrop-blur">
+          <div className="bg-white/95 rounded-[2rem] border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_50px_-24px_rgba(30,58,138,0.2)] p-7 md:p-12 backdrop-blur-xl">
             <div className="grid lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#1E3A8A] border border-blue-100">
                   <Sparkles size={13} />
                   Why CampusFix Exists
                 </span>
                 <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                   From scattered complaints to a{" "}
-                  <span className="text-gradient-dark">closed-loop campus</span>.
+                  <span className="text-[#1E3A8A]">closed-loop campus</span>.
                 </h2>
                 <p className="text-slate-600 text-sm md:text-base leading-relaxed">
                   Universities run across dozens of classrooms, computer labs,
@@ -162,9 +162,10 @@ export default function AboutContent() {
                   informal phone calls leave students and faculty guessing.
                 </p>
                 <p className="text-slate-600 text-sm md:text-base leading-relaxed">
-                  CampusFix replaces guesswork with a unified digital ticket
-                  lifecycle: instant photo reporting, admin workload dispatch,
-                  guided staff repair workbenches, and reporter-verified closure.
+                  CampusFix replaces guesswork with a unified digital workflow:
+                  AI photo-assisted intake, admin dispatch, guided repair
+                  workbenches, reporter verification, and verifiable volunteer
+                  certificates.
                 </p>
 
                 <div className="flex flex-wrap gap-3 pt-2">
@@ -177,7 +178,7 @@ export default function AboutContent() {
                   </Link>
                   <Link
                     href="/contact"
-                    className="px-6 py-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs sm:text-sm font-extrabold transition"
+                    className="btn-secondary px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold"
                   >
                     Contact Campus Desk
                   </Link>
@@ -188,10 +189,10 @@ export default function AboutContent() {
                 {CORE_PILLARS.map((pillar) => (
                   <div
                     key={pillar.title}
-                    className="feature-card rounded-2xl border border-slate-100 bg-gradient-to-br from-white to-slate-50/80 p-5 flex items-start gap-4"
+                    className="feature-card rounded-2xl border border-slate-200/85 bg-white p-5 flex items-start gap-4"
                   >
                     <div
-                      className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${pillar.gradient} text-white flex items-center justify-center shrink-0 shadow-md`}
+                      className={`w-12 h-12 rounded-2xl border ${pillar.gradient} flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
                     >
                       <pillar.icon size={20} />
                     </div>
@@ -214,13 +215,13 @@ export default function AboutContent() {
       {/* Interactive Role Ecosystem */}
       <section className="py-20 md:py-24 px-4 md:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100 mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#1E3A8A] border border-blue-100 mb-3">
             <Layers size={13} />
             Built for Every Role
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
             One platform, three tailored{" "}
-            <span className="text-gradient-dark">workspaces</span>
+            <span className="text-[#1E3A8A]">workspaces</span>
           </h2>
           <p className="text-slate-500 text-sm md:text-base mt-3">
             Switch between roles below to see how CampusFix scopes permissions
@@ -239,7 +240,7 @@ export default function AboutContent() {
                 className={`inline-flex items-center gap-2.5 px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
                   active
                     ? "btn-primary text-white border-transparent shadow-lg"
-                    : "bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
+                    : "bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#1E3A8A]"
                 }`}
               >
                 <role.icon size={16} />
@@ -254,12 +255,12 @@ export default function AboutContent() {
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${activeRole.accent} text-white flex items-center justify-center shadow-lg`}
+                  className={`w-14 h-14 rounded-2xl border ${activeRole.accent} flex items-center justify-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
                 >
                   <activeRole.icon size={24} />
                 </div>
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                     {activeRole.badge} · {activeRole.subtitle}
                   </span>
                   <h3 className="text-2xl font-extrabold text-slate-900">
@@ -273,7 +274,7 @@ export default function AboutContent() {
               </p>
 
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
-                <Building2 size={14} className="text-indigo-500" />
+                <Building2 size={14} className="text-[#1E3A8A]" />
                 <span>{activeRole.routePreview}</span>
               </div>
             </div>
@@ -298,34 +299,33 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* SLA & Campus Standards */}
+      {/* Target Response Guidelines */}
       <section className="pb-20 px-4 md:px-8 max-w-7xl mx-auto">
-        <div className="rounded-[2rem] bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white p-8 md:p-12 relative overflow-hidden shadow-[0_35px_80px_-30px_rgba(79,70,229,0.45)]">
-          <div className="grid-pattern absolute inset-0 opacity-50 pointer-events-none" />
-          <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-cyan-300/30 blur-3xl pointer-events-none" />
+        <div className="rounded-[2rem] bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] border border-[#D4AF37]/40 text-white p-8 md:p-12 relative overflow-hidden shadow-[0_24px_56px_-22px_rgba(30,58,138,0.45)]">
+          <div className="grid-pattern absolute inset-0 opacity-35 pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-cyan-200 mb-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F3DC9B] mb-2">
                 <Timer size={14} />
-                Service Level Commitments
+                Target Response Guidelines
               </span>
               <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">
                 Priority tiers that keep{" "}
-                <span className="text-cyan-200">classes running</span>
+                <span className="text-[#F3DC9B]">classes running</span>
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-indigo-50/90 max-w-md">
-              Every ticket carries a priority classification so emergency lab and
-              infrastructure faults never wait behind minor requests.
+            <p className="text-xs sm:text-sm text-slate-200 max-w-md">
+              Every ticket carries a priority classification so urgent lab and
+              infrastructure faults are handled before routine requests.
             </p>
           </div>
 
           <div className="relative z-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SLA_TIERS.map((s) => (
+            {RESPONSE_TARGETS.map((s) => (
               <div
                 key={s.tier}
-                className="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm"
+                className="bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -333,11 +333,11 @@ export default function AboutContent() {
                   >
                     {s.tier}
                   </span>
-                  <span className="text-xs font-extrabold text-cyan-100">
+                  <span className="text-xs font-extrabold text-[#F3DC9B]">
                     {s.window}
                   </span>
                 </div>
-                <p className="text-xs text-indigo-50/95 leading-relaxed">
+                <p className="text-xs text-slate-200 leading-relaxed">
                   {s.examples}
                 </p>
               </div>

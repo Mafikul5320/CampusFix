@@ -99,11 +99,11 @@ export default function LiveChatView({
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
-                <MessageSquare size={15} className="text-indigo-600" />
+                <MessageSquare size={15} className="text-[#1E3A8A]" />
                 <span>Live Ticket Threads</span>
               </h2>
               <p className="text-[11px] text-slate-400">
-                Auto-syncs every 8 seconds
+                Updates automatically
               </p>
             </div>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
@@ -128,10 +128,10 @@ export default function LiveChatView({
                 <button
                   type="button"
                   onClick={onOpenReportModal}
-                  className="btn-primary px-4 py-2 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="btn-primary px-4 py-2 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Plus size={13} />
-                  Report a Problem
+                  Report an Issue
                 </button>
               )}
             </div>
@@ -156,12 +156,12 @@ export default function LiveChatView({
                     }}
                     className={`w-full text-left px-5 py-3.5 transition cursor-pointer ${
                       isSelected
-                        ? "bg-indigo-50/70 border-l-4 border-l-indigo-600"
+                        ? "bg-[#EFF6FF] border-l-4 border-l-[#1E3A8A]"
                         : "hover:bg-slate-50"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[11px] font-extrabold text-indigo-600">
+                      <span className="text-[11px] font-extrabold text-[#1E3A8A]">
                         #{t.ticketCode}
                       </span>
                       <span
@@ -210,7 +210,7 @@ export default function LiveChatView({
               <div className="px-6 py-4 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-extrabold text-indigo-600">
+                    <span className="text-xs font-extrabold text-[#1E3A8A]">
                       #{detail.ticketCode}
                     </span>
                     <span
@@ -229,7 +229,7 @@ export default function LiveChatView({
                     {detail.title}
                   </h3>
                   <p className="text-[11px] text-slate-500 inline-flex items-center gap-1">
-                    <MapPin size={11} className="text-indigo-500" />
+                    <MapPin size={11} className="text-[#1E3A8A]" />
                     {formatTicketLocation(
                       detail.building,
                       detail.floor,
@@ -241,7 +241,7 @@ export default function LiveChatView({
                 <button
                   type="button"
                   onClick={() => onOpenTicketModal(detail.id)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#1E3A8A] text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
                 >
                   <ExternalLink size={13} />
                   <span>Full Ticket &amp; Photos</span>
@@ -265,20 +265,18 @@ export default function LiveChatView({
                     return (
                       <div
                         key={c.id}
-                        className={`flex flex-col ${
-                          isMine ? "items-end" : "items-start"
-                        }`}
+                        className={`flex flex-col ${isMine ? "items-end" : "items-start"
+                          }`}
                       >
                         <span className="text-[10px] font-bold text-slate-400 mb-1 px-1">
                           {isMine ? "You" : c.author.name} · {c.author.role} ·{" "}
                           {formatTime(c.createdAt)}
                         </span>
                         <div
-                          className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
-                            isMine
-                              ? "btn-primary text-white rounded-br-sm"
-                              : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
-                          }`}
+                          className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${isMine
+                            ? "btn-primary text-white rounded-br-sm"
+                            : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
+                            }`}
                         >
                           {c.message}
                         </div>
@@ -303,7 +301,7 @@ export default function LiveChatView({
                     }}
                     disabled={postCommentMutation.isPending}
                     placeholder={`Message about #${detail.ticketCode}...`}
-                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   />
                   <button
                     type="submit"

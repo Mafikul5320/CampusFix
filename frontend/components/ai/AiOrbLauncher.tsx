@@ -1,293 +1,225 @@
 "use client";
 
-import { Camera, Sparkles, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Bot, Sparkles, X } from "lucide-react";
 
 interface AiBotMascotSvgProps {
-  idPrefix: string;
+  idPrefix?: string;
   size?: number;
 }
 
-export function AiBotMascotSvg({
-  idPrefix,
-  size = 34,
-}: AiBotMascotSvgProps) {
-  const shellGradId = `${idPrefix}-shell`;
-  const rimGradId = `${idPrefix}-rim`;
-  const visorGradId = `${idPrefix}-visor`;
-  const eyeGradId = `${idPrefix}-eye`;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="ai-bot-float drop-shadow-[0_4px_12px_rgba(34,211,238,0.45)]"
-    >
-      <defs>
-        <linearGradient
-          id={shellGradId}
-          x1="10"
-          y1="10"
-          x2="38"
-          y2="40"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#1E293B" />
-          <stop offset="55%" stopColor="#0F172A" />
-          <stop offset="100%" stopColor="#050816" />
-        </linearGradient>
-
-        <linearGradient
-          id={rimGradId}
-          x1="8"
-          y1="8"
-          x2="40"
-          y2="40"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#C7D2FE" />
-          <stop offset="50%" stopColor="#60A5FA" />
-          <stop offset="100%" stopColor="#22D3EE" />
-        </linearGradient>
-
-        <linearGradient
-          id={visorGradId}
-          x1="12"
-          y1="17"
-          x2="36"
-          y2="31"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#09132E" />
-          <stop offset="100%" stopColor="#030712" />
-        </linearGradient>
-
-        <linearGradient
-          id={eyeGradId}
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
-          <stop offset="0%" stopColor="#A5F3FC" />
-          <stop offset="55%" stopColor="#38BDF8" />
-          <stop offset="100%" stopColor="#6366F1" />
-        </linearGradient>
-      </defs>
-
-      {/* Hovering AI Vision Spark Crest */}
-      <path
-        d="M24 4.5L25.4 8.1L29 9.5L25.4 10.9L24 14.5L22.6 10.9L19 9.5L22.6 8.1L24 4.5Z"
-        fill="#22D3EE"
-      />
-      <path
-        d="M17.5 11.2C19.6 9.8 28.4 9.8 30.5 11.2"
-        stroke="#38BDF8"
-        strokeOpacity="0.65"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-
-      {/* Side Optical Ear Pods */}
-      <rect
-        x="5.2"
-        y="20.5"
-        width="4"
-        height="10.5"
-        rx="2"
-        fill="#4F46E5"
-        stroke="#A5B4FC"
-        strokeOpacity="0.5"
-        strokeWidth="1"
-      />
-      <rect
-        x="38.8"
-        y="20.5"
-        width="4"
-        height="10.5"
-        rx="2"
-        fill="#0891B2"
-        stroke="#67E8F9"
-        strokeOpacity="0.6"
-        strokeWidth="1"
-      />
-
-      {/* Sculpted Cyber Helmet Shell */}
-      <rect
-        x="9.2"
-        y="13.5"
-        width="29.6"
-        height="24.5"
-        rx="11"
-        fill={`url(#${shellGradId})`}
-        stroke={`url(#${rimGradId})`}
-        strokeWidth="2.1"
-      />
-
-      {/* Top Specular Metallic Rim */}
-      <path
-        d="M15.5 16.5C19 15 29 15 32.5 16.5"
-        stroke="white"
-        strokeOpacity="0.32"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {/* Panoramic Obsidian Visor */}
-      <rect
-        x="12.5"
-        y="18.2"
-        width="23"
-        height="13.8"
-        rx="6.2"
-        fill={`url(#${visorGradId})`}
-        stroke="rgba(56,189,248,0.28)"
-        strokeWidth="1.1"
-      />
-
-      {/* Subtle Glass Reflection Streak inside Visor */}
-      <path
-        d="M15.5 20.5H24.5"
-        stroke="rgba(165,243,252,0.28)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-
-      {/* Blinking Dual Optical Cyber Eyes */}
-      <g className="ai-eye-blink">
-        <rect
-          x="16.4"
-          y="21.4"
-          width="4.4"
-          height="6.4"
-          rx="2.2"
-          fill={`url(#${eyeGradId})`}
-        />
-        <circle cx="18.6" cy="23.2" r="1.1" fill="#ECFEFF" />
-      </g>
-
-      <g className="ai-eye-blink">
-        <rect
-          x="27.2"
-          y="21.4"
-          width="4.4"
-          height="6.4"
-          rx="2.2"
-          fill={`url(#${eyeGradId})`}
-        />
-        <circle cx="29.4" cy="23.2" r="1.1" fill="#ECFEFF" />
-      </g>
-
-      {/* Luminous CampusFix Telemetry Smile Arc */}
-      <path
-        d="M20.2 33.8C22.2 35.1 25.8 35.1 27.8 33.8"
-        stroke="#38BDF8"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+export function AiBotMascotSvg({ size = 18 }: AiBotMascotSvgProps) {
+  return <Bot size={size} strokeWidth={1.75} className="text-[#1E3A8A]" />;
 }
 
 interface AiOrbLauncherProps {
   isOpen: boolean;
+  compactMode?: boolean;
+  showPublicPill?: boolean;
   onToggle: () => void;
 }
 
 export default function AiOrbLauncher({
   isOpen,
+  compactMode = false,
+  showPublicPill = false,
   onToggle,
 }: AiOrbLauncherProps) {
+  const prefersReduced = useReducedMotion();
+
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div
+      className={`fixed bottom-6 right-4 sm:right-6 z-50 ${
+        compactMode ? "hidden md:flex" : "flex"
+      } items-center`}
+    >
       <button
         type="button"
         onClick={onToggle}
         aria-label={isOpen ? "Close CampusFix AI" : "Open CampusFix AI"}
         aria-expanded={isOpen}
-        className="group flex items-center gap-3.5 cursor-pointer focus:outline-none"
+        className="group relative flex items-center gap-3 cursor-pointer focus:outline-none"
       >
-        {/* Floating Iridescent Obsidian-Glass Dock Pill (Closed State) */}
-        {!isOpen && (
-          <div className="ai-pill-float hidden sm:block rounded-2xl p-[1px] bg-gradient-to-r from-indigo-400/55 via-cyan-400/45 to-indigo-500/45 group-hover:from-cyan-300/75 group-hover:to-indigo-400/75 shadow-[0_20px_44px_-12px_rgba(5,8,22,0.65),0_0_24px_-6px_rgba(79,70,229,0.55)] group-hover:-translate-x-1 transition-all duration-300">
-            <div className="relative overflow-hidden rounded-[15px] bg-[#050816]/95 backdrop-blur-2xl px-3.5 py-2 flex items-center gap-2.5">
-              <span className="ai-dot-grid absolute inset-0 opacity-30 pointer-events-none" />
-              <span className="absolute inset-0 ai-sheen-sweep pointer-events-none opacity-65" />
-
-              <span className="relative w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500/35 via-blue-500/25 to-cyan-400/30 border border-cyan-300/35 flex items-center justify-center text-cyan-300 shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-                <Camera size={13} className="group-hover:scale-110 transition-transform" />
-              </span>
-
-              <div className="relative text-left leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-extrabold tracking-tight text-white">
-                    CampusFix AI
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider text-emerald-300">
-                    <Sparkles size={8} />
-                    Vision
-                  </span>
-                </div>
-                <p className="text-[10px] font-medium text-indigo-200/85 mt-0.5">
-                  Snap photo · Report in 10s
-                </p>
-              </div>
+        {/* Context-Aware Label Badge */}
+        {!isOpen && compactMode && (
+          <div className="hidden md:block opacity-0 translate-x-2 scale-95 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 transition-all duration-200">
+            <div className="rounded-full bg-white/95 backdrop-blur-xl border border-[#E5C97B]/60 shadow-[0_8px_24px_-6px_rgba(30,58,138,0.22)] px-3.5 py-1.5 flex items-center gap-2 text-xs font-extrabold text-[#1E3A8A] whitespace-nowrap">
+              <Sparkles
+                size={13}
+                strokeWidth={1.9}
+                className="text-[#C8A24E] shrink-0"
+              />
+              <span>CampusFix AI &middot; Snap &amp; Report</span>
             </div>
           </div>
         )}
 
-        {/* Flagship Multi-Ring Quantum AI Orb / Sleek Obsidian Close Button */}
-        {isOpen ? (
-          <div className="relative w-14 h-14 rounded-full p-[1.5px] bg-gradient-to-br from-indigo-400 via-blue-400 to-cyan-400 shadow-[0_16px_38px_-6px_rgba(79,70,229,0.75)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95">
-            <div className="w-full h-full rounded-full bg-[#050816] text-white flex items-center justify-center">
-              <X
-                size={21}
-                className="group-hover:rotate-90 transition-transform duration-200"
+        <AnimatePresence>
+          {!isOpen && !compactMode && showPublicPill && (
+            <motion.div
+              initial={
+                prefersReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: 10, scale: 0.94 }
+              }
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={
+                prefersReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: 8, scale: 0.95 }
+              }
+              transition={
+                prefersReduced
+                  ? { duration: 0.15 }
+                  : { type: "spring", stiffness: 340, damping: 26 }
+              }
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E5C97B]/60 shadow-md text-xs font-semibold text-[#1E3A8A] whitespace-nowrap transition-all duration-200 group-hover:border-[#D4AF37] group-hover:shadow-lg group-hover:-translate-x-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#1E3A8A]/30"
+            >
+              <Sparkles
+                className="w-3.5 h-3.5 text-[#C8A24E] shrink-0"
+                strokeWidth={2}
               />
-            </div>
-          </div>
+              <span>AI Quick Report</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Sculptural Kinetic Royal Sapphire & Champagne-Gold Orb */}
+        {isOpen ? (
+          <motion.div
+            whileHover={prefersReduced ? undefined : { scale: 1.08 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+            className="w-14 h-14 rounded-full bg-gradient-to-br from-[#2563EB] via-[#1E3A8A] to-[#172554] text-white border border-[#D4AF37]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_28px_-6px_rgba(30,58,138,0.45)] flex items-center justify-center group-focus-visible:ring-4 group-focus-visible:ring-[#1E3A8A]/30"
+          >
+            <X
+              size={22}
+              strokeWidth={1.9}
+              className="group-hover:rotate-90 transition-transform duration-200"
+            />
+          </motion.div>
         ) : (
-          <div className="relative w-[68px] h-[68px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
-            {/* Wide Ambient Aurora Halo */}
-            <span className="absolute -inset-3 rounded-full bg-gradient-to-tr from-indigo-600/65 via-blue-500/45 to-cyan-400/65 blur-xl ai-halo-breathe pointer-events-none" />
+          <div className="relative w-14 h-14 rounded-full flex items-center justify-center">
+            {/* Periodic Luxury Radar Halo (Every 4.5s) */}
+            {!prefersReduced && (
+              <motion.span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full border border-[#D4AF37]/55 bg-gradient-to-tr from-[#2563EB]/20 to-[#E5C97B]/25"
+                initial={{ scale: 1, opacity: 0 }}
+                animate={{
+                  scale: [1, 1.05, 1.55, 1.55],
+                  opacity: [0, 0.4, 0, 0],
+                }}
+                transition={{
+                  duration: 4.5,
+                  times: [0, 0.08, 0.42, 1],
+                  repeat: Infinity,
+                  ease: "easeOut",
+                }}
+              />
+            )}
 
-            {/* Outer Counter-Rotating Dashed Cyber Orbit */}
-            <span className="absolute -inset-1.5 rounded-full border border-dashed border-cyan-300/40 ai-orbit-reverse pointer-events-none" />
+            {/* Gentle Levitation & Tactile Spring Interaction */}
+            <motion.div
+              animate={prefersReduced ? { y: 0 } : { y: [0, -3.5, 0] }}
+              transition={
+                prefersReduced
+                  ? undefined
+                  : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }
+              }
+              whileHover={prefersReduced ? undefined : { scale: 1.08 }}
+              whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+              className="relative w-14 h-14 rounded-full flex items-center justify-center"
+            >
+              {/* Rotating Hairline Champagne-Gold Orbit Ring */}
+              <motion.svg
+                aria-hidden="true"
+                viewBox="0 0 68 68"
+                className="pointer-events-none absolute -inset-[6px] w-[68px] h-[68px]"
+                animate={prefersReduced ? { rotate: 0 } : { rotate: 360 }}
+                transition={
+                  prefersReduced
+                    ? undefined
+                    : { duration: 12, repeat: Infinity, ease: "linear" }
+                }
+              >
+                <circle
+                  cx="34"
+                  cy="34"
+                  r="30"
+                  fill="none"
+                  stroke="rgba(212,175,55,0.22)"
+                  strokeWidth="0.75"
+                />
+                <path
+                  d="M 49 59.98 A 30 30 0 1 1 34 4"
+                  fill="none"
+                  stroke="#D4AF37"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="34"
+                  cy="4"
+                  r="3.8"
+                  fill="rgba(243,220,155,0.42)"
+                />
+                <circle
+                  cx="34"
+                  cy="4"
+                  r="2.2"
+                  fill="#F3DC9B"
+                  stroke="#D4AF37"
+                  strokeWidth="0.5"
+                />
+              </motion.svg>
 
-            {/* Sonar Pulse Wave */}
-            <span className="absolute inset-0 rounded-full border border-cyan-400/65 ai-radar-ring pointer-events-none" />
+              {/* Core Glossy Royal Sapphire Radial Sphere */}
+              <span className="relative z-10 w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-[#2563EB] via-[#1E3A8A] to-[#172554] border border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_28px_-6px_rgba(30,58,138,0.45)] flex items-center justify-center text-white group-focus-visible:ring-4 group-focus-visible:ring-[#1E3A8A]/30">
+                {/* Top Specular Highlight */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-2.5 top-1 h-4 rounded-full bg-gradient-to-b from-white/28 to-transparent"
+                />
 
-            {/* Spinning Holographic Conic Neon Rim */}
-            <span className="absolute inset-0 rounded-full ai-spin-conic shadow-[0_16px_40px_-6px_rgba(79,70,229,0.85)] pointer-events-none" />
+                {/* Periodic Diagonal White-Gold Specular Glint (Every 5s) */}
+                {!prefersReduced && (
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-y-4 left-0 w-7 -skew-x-12 bg-gradient-to-r from-transparent via-[#F3DC9B]/45 to-transparent"
+                    initial={{ x: -48 }}
+                    animate={{ x: [-48, 84] }}
+                    transition={{
+                      duration: 1.1,
+                      repeat: Infinity,
+                      repeatDelay: 3.9,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  />
+                )}
 
-            {/* Recessed Obsidian 3D Sphere Core */}
-            <span className="relative z-10 w-[calc(100%-5px)] h-[calc(100%-5px)] rounded-full bg-[#050816] overflow-hidden flex items-center justify-center shadow-[inset_0_3px_14px_rgba(99,102,241,0.55)]">
-              <span className="ai-dot-grid absolute inset-0 opacity-30 pointer-events-none" />
-              <span className="absolute inset-0 bg-[radial-gradient(circle_at_28%_22%,rgba(56,189,248,0.38),rgba(99,102,241,0.2)_50%,transparent_78%)] pointer-events-none" />
-              <span className="absolute inset-0 ai-sheen-sweep pointer-events-none" />
-              <span className="relative z-10">
-                <AiBotMascotSvg idPrefix="orb" size={38} />
+                <Sparkles
+                  size={22}
+                  strokeWidth={1.85}
+                  className="relative z-10 text-white transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                />
               </span>
-            </span>
 
-            {/* Orbiting Cyan Photon Satellite */}
-            <span className="absolute -inset-1.5 ai-orbit-slow pointer-events-none">
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#22d3ee]" />
-            </span>
-
-            {/* Live Emerald Beacon */}
-            <span className="absolute top-0 right-0 z-20 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 ring-2 ring-[#050816]" />
-            </span>
-
-            {/* Mobile Micro Label */}
-            <span className="sm:hidden absolute -bottom-1.5 z-20 px-2 py-0.5 rounded-full bg-[#050816] border border-cyan-400/50 text-[8.5px] font-extrabold uppercase tracking-wider text-cyan-300 shadow-md">
-              Vision AI
-            </span>
+              {/* Live Breathing Emerald Status Dot */}
+              <motion.span
+                aria-hidden="true"
+                animate={
+                  prefersReduced
+                    ? { scale: 1, opacity: 1 }
+                    : { scale: [1, 1.14, 1], opacity: [0.95, 1, 0.95] }
+                }
+                transition={
+                  prefersReduced
+                    ? undefined
+                    : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
+                }
+                className="absolute -top-0.5 -right-0.5 z-20 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white shadow-xs"
+              />
+            </motion.div>
           </div>
         )}
       </button>

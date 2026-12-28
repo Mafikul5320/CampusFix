@@ -125,7 +125,14 @@ export function useUpdateStatusMutation() {
       queryClient.invalidateQueries({ queryKey: PUBLIC_STATS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["admin"] });
       queryClient.invalidateQueries({ queryKey: ["certificates"] });
-      toast.success(`Ticket #${ticket.ticketCode} marked as ${ticket.status.replace("_", " ")}`);
+      const readableStatus =
+        ticket.status === "RESOLVED"
+          ? "Awaiting Verification"
+          : ticket.status
+              .replace("_", " ")
+              .toLowerCase()
+              .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      toast.success(`Ticket #${ticket.ticketCode} updated to ${readableStatus}`);
     },
     onError: (err) => {
       toast.error(err.message || "Failed to update ticket status");

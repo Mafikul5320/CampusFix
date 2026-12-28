@@ -2428,9 +2428,48 @@ import status20 from "http-status";
 // src/app/modules/User/user.service.ts
 import { fromNodeHeaders as fromNodeHeaders2 } from "better-auth/node";
 import status19 from "http-status";
+var cleanOptionalField = (val) => {
+  const trimmed = val?.trim();
+  return trimmed ? trimmed : void 0;
+};
 var signUpService = async (payload, req) => {
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  const normalizedUniversityId = cleanOptionalField(payload.universityId);
+  const existingByEmail = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: { id: true }
+  });
+  if (existingByEmail) {
+    throw new AppError_default(
+      status19.CONFLICT,
+      "An account with this email already exists. Please sign in or use another email."
+    );
+  }
+  if (normalizedUniversityId) {
+    const existingByUnivId = await prisma.user.findUnique({
+      where: { universityId: normalizedUniversityId },
+      select: { id: true }
+    });
+    if (existingByUnivId) {
+      throw new AppError_default(
+        status19.CONFLICT,
+        "This University ID is already registered to another account."
+      );
+    }
+  }
+  const cleanBody = {
+    name: payload.name.trim(),
+    email: normalizedEmail,
+    password: payload.password,
+    universityId: normalizedUniversityId,
+    phone: cleanOptionalField(payload.phone),
+    department: cleanOptionalField(payload.department),
+    designation: cleanOptionalField(payload.designation),
+    building: cleanOptionalField(payload.building),
+    floor: cleanOptionalField(payload.floor)
+  };
   const { response, headers } = await auth.api.signUpEmail({
-    body: payload,
+    body: cleanBody,
     headers: fromNodeHeaders2(req.headers),
     returnHeaders: true
   });

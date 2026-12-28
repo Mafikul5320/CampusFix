@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import AdminDashboardView from "@/components/dashboard/AdminDashboardView";
 import LiveChatView from "@/components/dashboard/LiveChatView";
+import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 import MyTicketsView from "@/components/dashboard/MyTicketsView";
 import ProfileView from "@/components/dashboard/ProfileView";
 import ReportProblemModal from "@/components/dashboard/ReportProblemModal";
@@ -41,22 +42,22 @@ const BANNER_META: Record<
   }
 > = {
   USER: {
-    permChip: "RBAC: Own Reported Tickets",
+    permChip: "Student & Faculty Portal",
     headingPrefix: "Welcome Back",
     subtext:
-      "Track your reported campus issues, chat with maintenance staff, and verify completed fixes.",
+      "Report campus issues, chat with assigned staff, and verify completed repairs.",
   },
   STAFF: {
-    permChip: "RBAC: Assigned Maintenance Queue",
-    headingPrefix: "Staff Workbench",
+    permChip: "Maintenance Workbench",
+    headingPrefix: "Maintenance Workbench",
     subtext:
-      "Inspect assigned campus problems, chat with reporters, and upload repair proof photos.",
+      "Inspect assigned repairs, message reporters, and upload after-repair proof photos.",
   },
   ADMIN: {
-    permChip: "RBAC: Full System & Analytics Control",
-    headingPrefix: "System Overview & Operations",
+    permChip: "Operations Console",
+    headingPrefix: "Campus-Wide Overview",
     subtext:
-      "Monitor campus-wide ticket analytics, dispatch tasks to staff, and manage user roles.",
+      "Monitor ticket activity, assign staff, review volunteer applications, and manage access.",
   },
 };
 
@@ -106,7 +107,7 @@ export default function DashboardShell({
           : pathname === "/dashboard/chat" || queryTab === "chat"
             ? "chat"
             : pathname === "/dashboard/assigned-queue" ||
-                pathname === "/dashboard/tickets"
+              pathname === "/dashboard/tickets"
               ? "tickets"
               : "overview"
       : activeTab;
@@ -149,11 +150,11 @@ export default function DashboardShell({
   const banner =
     activeUser.role === "STAFF" && effectiveTab === "tickets"
       ? {
-          permChip: "RBAC: Assigned Queue & Triage",
-          headingPrefix: "Assigned Queue",
-          subtext:
-            "Filter by urgency, start pending tickets immediately, or hand off repairs to your Workbench.",
-        }
+        permChip: "Your Assigned Queue",
+        headingPrefix: "Assigned Queue",
+        subtext:
+          "Filter assigned repairs by urgency, start pending tickets, or open them in Workbench.",
+      }
       : baseBanner;
 
   const secondaryChip =
@@ -162,7 +163,7 @@ export default function DashboardShell({
     "Northern University Bangladesh";
 
   return (
-    <div className="bg-[#F3F4F6] text-slate-800 h-screen overflow-hidden flex selection:bg-indigo-500 selection:text-white">
+    <div className="bg-[#F7F9FC] text-slate-800 h-screen overflow-hidden flex selection:bg-[#1E3A8A] selection:text-white">
       <Sidebar
         user={activeUser}
         activeTab={effectiveTab}
@@ -173,9 +174,9 @@ export default function DashboardShell({
       />
 
       <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Ambient Background Glows */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-200/35 blur-[110px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-cyan-200/30 blur-[110px] pointer-events-none -z-10" />
+        {/* Subtle Luminous Sapphire & Champagne Ambient Wash */}
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#DBEAFE]/35 blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[#FEF3C7]/25 blur-3xl pointer-events-none -z-10" />
 
         <TopHeader
           user={activeUser}
@@ -183,17 +184,19 @@ export default function DashboardShell({
           onSearchChange={setSearchQuery}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenProfile={() => handleSelectTab("profile")}
+          onSelectTicket={setSelectedTicketId}
+          onOpenVolunteerApplications={() => handleSelectTab("volunteers")}
         />
 
         {/* Scrollable Workspace */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto p-4 pb-28 md:p-8 md:pb-24">
           <div className="max-w-7xl mx-auto space-y-8">
             {/* Welcome Banner (hidden on Profile & Live Chat tabs) */}
             {effectiveTab !== "profile" && effectiveTab !== "chat" && (
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/95 backdrop-blur-xl rounded-2xl p-6 border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-12px_rgba(30,58,138,0.09)]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-[#1E3A8A] border border-blue-200/75">
                       <LockOpen size={11} />
                       {banner.permChip}
                     </span>
@@ -205,7 +208,7 @@ export default function DashboardShell({
 
                   <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
                     {banner.headingPrefix},{" "}
-                    <span className="text-gradient-dark">{activeUser.name}</span>
+                    <span className="text-[#1E3A8A]">{activeUser.name}</span>
                   </h1>
                   <p className="text-sm text-slate-500 mt-1">{banner.subtext}</p>
                 </div>
@@ -220,22 +223,22 @@ export default function DashboardShell({
                             activeTab === "tickets" ? "overview" : "tickets"
                           )
                         }
-                        className="px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer"
+                        className="btn-secondary px-4 py-3 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <Ticket size={14} />
                         <span>
                           {activeTab === "tickets"
-                            ? "Dashboard Overview"
+                            ? "Dashboard"
                             : "My Tickets"}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsReportModalOpen(true)}
-                        className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+                        className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
                         <Plus size={15} />
-                        <span>Report a New Problem</span>
+                        <span>Report an Issue</span>
                       </button>
                     </div>
                   )}
@@ -248,17 +251,17 @@ export default function DashboardShell({
                           effectiveTab === "tickets" ? "overview" : "tickets"
                         )
                       }
-                      className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+                      className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
                     >
                       {effectiveTab === "tickets" ? (
                         <>
                           <Wrench size={15} />
-                          <span>Open Staff Workbench</span>
+                          <span>Open Workbench</span>
                         </>
                       ) : (
                         <>
                           <ListChecks size={15} />
-                          <span>Open Assigned Queue</span>
+                          <span>Assigned Queue</span>
                         </>
                       )}
                     </button>
@@ -269,7 +272,7 @@ export default function DashboardShell({
                       <button
                         type="button"
                         onClick={() => setIsReportModalOpen(true)}
-                        className="px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer"
+                        className="btn-secondary px-4 py-3 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <Plus size={14} />
                         New Ticket
@@ -279,13 +282,13 @@ export default function DashboardShell({
                         onClick={() =>
                           setActiveTab(activeTab === "users" ? "overview" : "users")
                         }
-                        className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+                        className="btn-primary text-white text-xs font-extrabold px-5 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
                         <Users size={15} />
                         <span>
                           {activeTab === "users"
-                            ? "Back to Overview"
-                            : "Manage Users & Roles"}
+                            ? "Overview"
+                            : "Manage Users"}
                         </span>
                       </button>
                     </div>
@@ -353,6 +356,12 @@ export default function DashboardShell({
           </div>
         </div>
       </main>
+
+      <MobileBottomNav
+        role={activeUser.role}
+        activeTab={effectiveTab}
+        onSelectTab={handleSelectTab}
+      />
 
       {/* Modals */}
       <ReportProblemModal

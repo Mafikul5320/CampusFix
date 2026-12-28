@@ -110,16 +110,13 @@ export default function TicketReadyCard({
   const categoryLabel = CATEGORY_LABEL[draft.category] ?? draft.category;
 
   return (
-    <div className="rounded-2xl border border-indigo-200/90 bg-white shadow-[0_18px_44px_-16px_rgba(79,70,229,0.28)] overflow-hidden animate-view">
-      {/* Dark Ink Dispatch Card Header */}
-      <div className="relative px-3.5 py-2.5 bg-[#050816] text-white flex items-center justify-between gap-2 overflow-hidden">
-        <div className="ai-dot-grid absolute inset-0 opacity-35 pointer-events-none" />
-        <div className="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-cyan-500/20 blur-xl pointer-events-none" />
-
+    <div className="rounded-2xl border border-[#EBD8A7] bg-white shadow-[0_12px_30px_-14px_rgba(30,58,138,0.2)] overflow-hidden animate-view">
+      {/* Royal Sapphire & Champagne Dispatch Card Header */}
+      <div className="relative px-3.5 py-2.5 bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#172554] border-b border-[#D4AF37]/40 text-white flex items-center justify-between gap-2 overflow-hidden">
         <div className="relative flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 px-2.5 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F3DC9B] bg-[#FDF8EC]/15 border border-[#D4AF37]/50 px-2.5 py-0.5 rounded-full whitespace-nowrap">
             <CheckCircle2 size={11} />
-            Ready to Dispatch
+            Ready to Submit
           </span>
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${priorityMeta.cls}`}
@@ -132,8 +129,8 @@ export default function TicketReadyCard({
           type="button"
           onClick={() => setIsEditing((prev) => !prev)}
           disabled={isSubmitting}
-          aria-label={isEditing ? "Finish editing draft" : "Edit ticket details"}
-          className="relative inline-flex items-center gap-1 text-[10.5px] font-bold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg px-2 py-1 transition cursor-pointer disabled:opacity-50"
+          aria-label={isEditing ? "Finish editing details" : "Edit details"}
+          className="relative inline-flex items-center gap-1 text-[10.5px] font-bold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg px-2 py-1 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
         >
           {isEditing ? (
             <>
@@ -143,7 +140,7 @@ export default function TicketReadyCard({
           ) : (
             <>
               <Pencil size={11} />
-              Edit
+              Edit Details
             </>
           )}
         </button>
@@ -169,7 +166,7 @@ export default function TicketReadyCard({
                 value={draft.title}
                 onChange={(e) => updateField("title", e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-blue-900/10"
               />
             </div>
 
@@ -184,7 +181,7 @@ export default function TicketReadyCard({
                     updateField("category", e.target.value as TicketCategory)
                   }
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-[#1E3A8A]"
                 >
                   {TICKET_CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -204,7 +201,7 @@ export default function TicketReadyCard({
                     updateField("priority", e.target.value as TicketPriority)
                   }
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-[#1E3A8A]"
                 >
                   {TICKET_PRIORITIES.map((prio) => (
                     <option key={prio.value} value={prio.value}>
@@ -225,7 +222,7 @@ export default function TicketReadyCard({
                   value={draft.building}
                   onChange={(e) => updateField("building", e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#1E3A8A]"
                 />
               </div>
 
@@ -238,7 +235,7 @@ export default function TicketReadyCard({
                   value={draft.floor}
                   onChange={(e) => updateField("floor", e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#1E3A8A]"
                 />
               </div>
 
@@ -251,7 +248,7 @@ export default function TicketReadyCard({
                   value={draft.roomNumber}
                   onChange={(e) => updateField("roomNumber", e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#1E3A8A]"
                 />
               </div>
             </div>
@@ -265,7 +262,7 @@ export default function TicketReadyCard({
                 value={draft.description}
                 onChange={(e) => updateField("description", e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 resize-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-[#1E3A8A] resize-none"
               />
             </div>
           </div>
@@ -283,7 +280,7 @@ export default function TicketReadyCard({
                     className="object-cover"
                   />
                   {attachedFiles.length > 1 && (
-                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#050816]/85 text-[9.5px] font-bold text-white border border-white/15">
+                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#172554]/85 text-[9.5px] font-bold text-white border border-white/15">
                       +{attachedFiles.length - 1}
                     </span>
                   )}
@@ -295,7 +292,7 @@ export default function TicketReadyCard({
                   {draft.title}
                 </h4>
 
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#1E3A8A] border border-blue-200/80">
                   <Tag size={10} />
                   {categoryLabel}
                 </span>
@@ -306,7 +303,7 @@ export default function TicketReadyCard({
             <div className="grid grid-cols-3 gap-1.5">
               <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-2 py-1.5 min-w-0">
                 <span className="flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
-                  <Building2 size={9} className="text-indigo-500" />
+                  <Building2 size={9} className="text-[#1E3A8A]" />
                   Building
                 </span>
                 <p className="text-[11px] font-bold text-slate-800 truncate mt-0.5">
@@ -326,7 +323,7 @@ export default function TicketReadyCard({
 
               <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-2 py-1.5 min-w-0">
                 <span className="flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
-                  <DoorOpen size={9} className="text-cyan-600" />
+                  <DoorOpen size={9} className="text-[#8A6518]" />
                   Room
                 </span>
                 <p className="text-[11px] font-bold text-slate-800 truncate mt-0.5">
@@ -337,7 +334,7 @@ export default function TicketReadyCard({
 
             {/* Description Accent Block */}
             <div className="relative rounded-xl bg-slate-50/90 border border-slate-200/70 pl-3.5 pr-3 py-2 text-xs text-slate-600 leading-relaxed overflow-hidden">
-              <span className="absolute left-0 inset-y-0 w-1 bg-gradient-to-b from-indigo-500 to-cyan-400" />
+              <span className="absolute left-0 inset-y-0 w-1 bg-gradient-to-b from-[#1E40AF] to-[#C8A24E]" />
               {draft.description}
             </div>
           </div>
@@ -363,7 +360,7 @@ export default function TicketReadyCard({
           ) : (
             <>
               <Sparkles size={14} />
-              <span>Submit Campus Ticket</span>
+              <span>Submit Ticket</span>
               <ArrowRight
                 size={13}
                 className="group-hover:translate-x-0.5 transition-transform"

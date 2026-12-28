@@ -9,12 +9,12 @@ import PageHero from "@/components/marketing/PageHero";
 export const metadata: Metadata = {
   title: "About – CampusFix",
   description:
-    "Learn how CampusFix brings transparent ticket tracking, SLA accountability, and verified campus maintenance to Northern University Bangladesh.",
+    "Learn how CampusFix brings transparent ticket tracking, priority accountability, and verified campus maintenance to Northern University Bangladesh.",
 };
 
 const HERO_STATS = [
   { label: "Ticket Tracking", value: "24/7 Live" },
-  { label: "Access Control", value: "3 RBAC Scopes" },
+  { label: "Role Workspaces", value: "3 Portals" },
   { label: "Issue Traceability", value: "100% Audited" },
   { label: "Repair Proof", value: "Photo + Verify" },
 ];

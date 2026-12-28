@@ -33,13 +33,13 @@ interface MyTicketsViewProps {
 type FilterStatus = "ALL" | TicketStatus;
 
 const FILTER_TABS: { key: FilterStatus; label: string; dot: string }[] = [
-  { key: "ALL",         label: "All",         dot: "bg-indigo-500" },
+  { key: "ALL",         label: "All",         dot: "bg-[#1E3A8A]" },
   { key: "OPEN",        label: "Open",        dot: "bg-sky-500" },
-  { key: "ASSIGNED",    label: "Assigned",    dot: "bg-indigo-500" },
+  { key: "ASSIGNED",    label: "Assigned",    dot: "bg-blue-600" },
   { key: "IN_PROGRESS", label: "In Progress", dot: "bg-amber-500" },
-  { key: "RESOLVED",    label: "Resolved",    dot: "bg-teal-500" },
-  { key: "CLOSED",      label: "Closed",      dot: "bg-emerald-500" },
-  { key: "REOPENED",    label: "Reopened",    dot: "bg-rose-500" },
+  { key: "RESOLVED", label: "Awaiting Verification", dot: "bg-teal-500" },
+  { key: "CLOSED", label: "Closed", dot: "bg-emerald-500" },
+  { key: "REOPENED", label: "Reopened", dot: "bg-rose-500" },
 ];
 
 function formatDate(iso: string): string {
@@ -95,10 +95,10 @@ export default function MyTicketsView({
           <button
             type="button"
             onClick={onOpenReportModal}
-            className="btn-primary px-4 py-2.5 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="btn-primary px-4 py-2.5 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
           >
             <Plus size={14} />
-            Report New Problem
+            Report an Issue
           </button>
         </div>
 
@@ -115,7 +115,7 @@ export default function MyTicketsView({
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                   isActive
                     ? "btn-primary text-white border-transparent"
-                    : "bg-slate-50 hover:bg-indigo-50/60 text-slate-600 border-slate-200"
+                    : "bg-slate-50 hover:bg-blue-50/60 text-slate-600 border-slate-200"
                 }`}
               >
                 {!isActive && (
@@ -123,11 +123,10 @@ export default function MyTicketsView({
                 )}
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-white text-slate-500 border border-slate-200"
-                  }`}
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-white text-slate-500 border border-slate-200"
+                    }`}
                 >
                   {count}
                 </span>
@@ -148,7 +147,7 @@ export default function MyTicketsView({
               onChange={(e) =>
                 setCategoryFilter(e.target.value as TicketCategory | "")
               }
-              className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400"
+              className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#1E3A8A]"
             >
               <option value="">All Categories</option>
               {TICKET_CATEGORIES.map((c) => (
@@ -163,7 +162,7 @@ export default function MyTicketsView({
               onChange={(e) =>
                 setPriorityFilter(e.target.value as TicketPriority | "")
               }
-              className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400"
+              className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#1E3A8A]"
             >
               <option value="">All Priorities</option>
               {TICKET_PRIORITIES.map((p) => (
@@ -181,7 +180,7 @@ export default function MyTicketsView({
                   setCategoryFilter("");
                   setPriorityFilter("");
                 }}
-                className="text-xs font-bold text-indigo-600 hover:underline px-2 cursor-pointer"
+                className="text-xs font-bold text-[#1E3A8A] hover:underline px-2 cursor-pointer"
               >
                 Reset
               </button>
@@ -208,27 +207,39 @@ export default function MyTicketsView({
           </div>
         ) : filteredTickets.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 text-[#1E3A8A] flex items-center justify-center mx-auto mb-3">
               <Ticket size={24} />
             </div>
             <h3 className="text-base font-extrabold text-slate-800">
               {allTickets.length === 0
-                ? "You haven't reported any problems yet"
-                : "No tickets match the selected filters"}
+                ? "No tickets reported yet"
+                : "No tickets match these filters"}
             </h3>
-            <p className="text-xs text-slate-400 mt-1 mb-5">
+            <p className="text-xs text-slate-400 mt-1 mb-5 max-w-sm mx-auto">
               {allTickets.length === 0
-                ? "Submit a report with location and photos to get help quickly."
+                ? "Spot a broken fan, projector, or Wi-Fi issue? Submit a report in under a minute."
                 : "Try clearing one of your status, category, or search filters."}
             </p>
-            {allTickets.length === 0 && (
+            {allTickets.length === 0 ? (
               <button
                 type="button"
                 onClick={onOpenReportModal}
-                className="btn-primary px-5 py-2.5 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="btn-primary px-5 py-2.5 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} />
-                Report First Issue
+                Report an Issue
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                  setCategoryFilter("");
+                  setPriorityFilter("");
+                }}
+                className="px-5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                Clear Filters
               </button>
             )}
           </div>
@@ -242,7 +253,7 @@ export default function MyTicketsView({
               >
                 <div className="flex items-start gap-4 min-w-0">
                   {/* Thumbnail or Category Badge */}
-                  <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center text-indigo-600 relative">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-[#1E3A8A] relative">
                     {t.attachmentUrls[0] ? (
                       <Image
                         src={t.attachmentUrls[0]}
@@ -258,7 +269,7 @@ export default function MyTicketsView({
 
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-extrabold text-indigo-600">
+                      <span className="text-xs font-extrabold text-[#1E3A8A]">
                         #{t.ticketCode}
                       </span>
                       <h4 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
@@ -284,7 +295,7 @@ export default function MyTicketsView({
                         {PRIORITY_BADGE[t.priority].label}
                       </span>
                       {t.assignedStaff && (
-                        <span className="inline-flex items-center gap-1 text-indigo-600 font-bold">
+                        <span className="inline-flex items-center gap-1 text-[#1E3A8A] font-bold">
                           <UserCheck size={11} />
                           {t.assignedStaff.name}
                         </span>
@@ -304,7 +315,7 @@ export default function MyTicketsView({
                       <Clock size={11} />
                       {formatDate(t.createdAt)}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-indigo-600 font-extrabold">
+                    <span className="inline-flex items-center gap-1 text-[#1E3A8A] font-extrabold">
                       <MessageSquare size={11} />
                       Details
                       <ChevronRight size={12} />

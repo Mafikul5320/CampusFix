@@ -5,15 +5,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
-  Copy,
   HelpCircle,
-  Mail,
   MapPin,
-  Phone,
   Send,
   ShieldAlert,
   Ticket,
@@ -53,42 +49,39 @@ const SUPPORT_DESKS = [
   {
     title: "Campus Facilities & Dispatch",
     hours: "Sun–Thu · 8:30 AM – 5:30 PM",
-    email: "facilities@campusfix.edu.bd",
-    phone: "+880 1700-112233",
+    scope: "Electrical, HVAC, furniture, plumbing, and classroom upkeep.",
     location: "Admin Block, Ground Floor · Room 104",
   },
   {
     title: "IT, Wi-Fi & Multimedia Desk",
     hours: "Sun–Thu · 9:00 AM – 6:00 PM",
-    email: "itsupport@campusfix.edu.bd",
-    phone: "+880 1700-445566",
+    scope: "Campus Wi-Fi access, lab workstations, and classroom projectors.",
     location: "Academic Tower · Lab Support Hub, Level 4",
   },
   {
-    title: "24/7 Electrical & Safety Hotline",
-    hours: "Emergency Campus Response",
-    email: "emergency@campusfix.edu.bd",
-    phone: "+880 1700-990011",
+    title: "Campus Safety & Utility Desk",
+    hours: "24/7 Campus Coverage",
+    scope: "Urgent electrical hazards, active water leaks, and emergency shutoffs.",
     location: "Central Utility & Security Control Room",
   },
 ];
 
 const FAQS = [
   {
-    q: "How should I report a broken AC, projector, or Wi-Fi fault?",
-    a: "For trackable campus repairs with SLA timers and technician chat, sign in and create a ticket in your Dashboard. It generates an instant #NUB code and assigns a technician.",
+    q: "How should I report a broken AC, projector, or Wi-Fi issue?",
+    a: "Sign in and report the issue from your dashboard or the AI assistant. CampusFix generates an #NUB ticket code so you can follow progress and chat with assigned staff.",
   },
   {
-    q: "Who can change my CampusFix role or designation (Student / Teacher / Staff)?",
-    a: "For security and accountability, neither Students, Teachers, nor Staff can modify their own role or designation after registration. Contact an administrator via this form for role promotions.",
+    q: "How do I become a Campus Support Volunteer?",
+    a: "Open your Student & Faculty Portal dashboard and click Apply to Volunteer. Once approved by an administrator, completed fixes count toward Bronze, Silver, and Gold certificates.",
   },
   {
-    q: "What if a technician marks a repair as Resolved, but it still fails?",
-    a: "Open the ticket in your Dashboard, click Reject & Reopen, and enter what still needs fixing. The ticket immediately reopens and notifies the assigned staff and admins.",
+    q: "What if a repair is marked Awaiting Verification, but the issue persists?",
+    a: "Open the ticket in your dashboard, click No, Reopen, and describe what still needs fixing. The ticket returns to Reopened for follow-up.",
   },
   {
-    q: "Can anyone inspect recent campus issues before signing in?",
-    a: "Yes. The Recent Reports feed on the home page displays live sanitized ticket status summaries from the database without exposing private user contacts.",
+    q: "Can visitors view campus reports without signing in?",
+    a: "Yes. The Recent Campus Reports feed and Track Ticket page display live ticket statuses and audit milestones without exposing private personal information.",
   },
 ];
 
@@ -103,7 +96,6 @@ export default function ContactContent() {
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
-  const [copiedValue, setCopiedValue] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
 
   const updateField = <K extends keyof ContactFormValues>(
@@ -113,17 +105,6 @@ export default function ContactContent() {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
-  };
-
-  const handleCopy = async (value: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedValue(value);
-      toast.success(`${label} copied to clipboard`);
-      setTimeout(() => setCopiedValue(null), 1800);
-    } catch {
-      toast.error("Unable to copy automatically");
     }
   };
 
@@ -161,16 +142,16 @@ export default function ContactContent() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left 5 Cols: Support Channels & Emergency Dispatch */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="bg-white/95 rounded-[2rem] border border-slate-200/80 shadow-[0_35px_80px_-30px_rgba(15,23,42,.25)] p-6 md:p-7 space-y-5">
+              <div className="bg-white/95 rounded-[2rem] border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-20px_rgba(30,58,138,0.16)] p-6 md:p-7 space-y-5">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                     Direct Campus Channels
                   </span>
                   <h2 className="text-xl font-extrabold text-slate-900 mt-1">
                     Operations &amp; Help Desks
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Click any email or hotline number to copy it instantly.
+                    On-campus desk hours and service locations for direct support.
                   </p>
                 </div>
 
@@ -178,78 +159,51 @@ export default function ContactContent() {
                   {SUPPORT_DESKS.map((desk) => (
                     <div
                       key={desk.title}
-                      className="rounded-2xl border border-slate-100 bg-slate-50/90 p-4 space-y-2.5"
+                      className="rounded-2xl border border-slate-100 bg-slate-50/90 p-4 space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-sm font-extrabold text-slate-900">
                           {desk.title}
                         </h3>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1E3A8A] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
                           <Clock size={10} />
-                          {desk.hours.split("·")[0]}
+                          {desk.hours}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                        <MapPin size={12} className="text-slate-400 shrink-0" />
-                        <span>{desk.location}</span>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        {desk.scope}
                       </p>
 
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(desk.email, "Email")}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-[11px] font-bold text-slate-700 transition cursor-pointer"
-                        >
-                          <Mail size={11} className="text-indigo-500" />
-                          <span>{desk.email}</span>
-                          {copiedValue === desk.email ? (
-                            <Check size={11} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={10} className="text-slate-400" />
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(desk.phone, "Phone")}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-[11px] font-bold text-slate-700 transition cursor-pointer"
-                        >
-                          <Phone size={11} className="text-emerald-600" />
-                          <span>{desk.phone}</span>
-                          {copiedValue === desk.phone ? (
-                            <Check size={11} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={10} className="text-slate-400" />
-                          )}
-                        </button>
-                      </div>
+                      <p className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-0.5">
+                        <MapPin size={12} className="text-[#1E3A8A] shrink-0" />
+                        <span>{desk.location}</span>
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Fast Track Ticket CTA Card */}
-              <div className="rounded-[2rem] bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white p-6 md:p-7 relative overflow-hidden shadow-xl shadow-indigo-500/20">
-                <div className="grid-pattern absolute inset-0 opacity-50 pointer-events-none" />
-                <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-cyan-300/30 blur-2xl pointer-events-none" />
+              <div className="rounded-[2rem] bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] border border-[#D4AF37]/40 text-white p-6 md:p-7 relative overflow-hidden shadow-[0_18px_42px_-18px_rgba(30,58,138,0.4)]">
+                <div className="grid-pattern absolute inset-0 opacity-35 pointer-events-none" />
 
                 <div className="relative z-10 space-y-3">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-cyan-100">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#F3DC9B]">
                     <ShieldAlert size={13} />
                     Reporting a Broken Facility?
                   </div>
                   <h3 className="text-lg font-extrabold">
                     Submit a trackable ticket instead
                   </h3>
-                  <p className="text-xs text-indigo-50/90 leading-relaxed">
+                  <p className="text-xs text-slate-200 leading-relaxed">
                     Maintenance issues logged inside your Dashboard get an
                     automatic #NUB code, live technician assignment, and repair
                     verification.
                   </p>
                   <Link
                     href="/dashboard/tickets/new"
-                    className="bg-white text-indigo-700 hover:bg-indigo-50 mt-2 px-5 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-2 shadow-md transition"
+                    className="bg-white text-[#1E3A8A] hover:bg-slate-50 mt-2 px-5 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-2 shadow-sm transition active:scale-[0.98]"
                   >
                     <Ticket size={14} />
                     <span>Open Ticket Portal</span>
@@ -260,14 +214,14 @@ export default function ContactContent() {
             </div>
 
             {/* Right 7 Cols: Interactive Inquiry Form */}
-            <div className="lg:col-span-7 bg-white/95 rounded-[2rem] border border-slate-200/80 shadow-[0_35px_80px_-30px_rgba(15,23,42,.25)] p-6 sm:p-8 md:p-10">
+            <div className="lg:col-span-7 bg-white/95 rounded-[2rem] border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-20px_rgba(30,58,138,0.16)] p-6 sm:p-8 md:p-10">
               {submittedRef ? (
                 <div className="py-10 text-center space-y-5">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
                     <CheckCircle2 size={30} />
                   </div>
                   <div className="space-y-2 max-w-md mx-auto">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-[#1E3A8A] border border-blue-100">
                       Reference #{submittedRef}
                     </span>
                     <h3 className="text-2xl font-extrabold text-slate-900 pt-2">
@@ -300,7 +254,7 @@ export default function ContactContent() {
               ) : (
                 <>
                   <div className="mb-6 pb-4 border-b border-slate-100">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                       Admin &amp; Account Desk
                     </span>
                     <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -323,7 +277,7 @@ export default function ContactContent() {
                           placeholder="e.g., Rafiqul Islam"
                           value={formData.name}
                           onChange={(e) => updateField("name", e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                         />
                         {fieldErrors.name && (
                           <p className="text-rose-500 font-semibold mt-1">
@@ -341,7 +295,7 @@ export default function ContactContent() {
                           placeholder="name@nub.edu.bd"
                           value={formData.email}
                           onChange={(e) => updateField("email", e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                         />
                         {fieldErrors.email && (
                           <p className="text-rose-500 font-semibold mt-1">
@@ -358,12 +312,12 @@ export default function ContactContent() {
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g., STU-2025-001"
+                          placeholder="e.g., 41250102654"
                           value={formData.universityId ?? ""}
                           onChange={(e) =>
                             updateField("universityId", e.target.value)
                           }
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                         />
                       </div>
 
@@ -381,7 +335,7 @@ export default function ContactContent() {
                             onChange={(e) =>
                               updateField("department", e.target.value)
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                           >
                             <option value="">Select Department</option>
                             {DEPARTMENT_OPTIONS.map((dept) => (
@@ -401,7 +355,7 @@ export default function ContactContent() {
                       <select
                         value={formData.topic}
                         onChange={(e) => updateField("topic", e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                       >
                         {TOPICS.map((t) => (
                           <option key={t} value={t}>
@@ -420,7 +374,7 @@ export default function ContactContent() {
                         placeholder="Describe your request, building/room, or ticket code (#NUB-...) if applicable..."
                         value={formData.message}
                         onChange={(e) => updateField("message", e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                       />
                       {fieldErrors.message && (
                         <p className="text-rose-500 font-semibold mt-1">
@@ -449,13 +403,13 @@ export default function ContactContent() {
       {/* Interactive FAQ Accordion */}
       <section className="py-20 md:py-24 px-4 md:px-8 max-w-4xl mx-auto">
         <div className="text-center mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100 mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#1E3A8A] border border-blue-100 mb-3">
             <HelpCircle size={13} />
             Quick Answers
           </span>
           <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
             Frequently Asked{" "}
-            <span className="text-gradient-dark">Questions</span>
+            <span className="text-[#1E3A8A]">Questions</span>
           </h2>
         </div>
 
@@ -478,7 +432,7 @@ export default function ContactContent() {
                   </span>
                   <ChevronDown
                     size={18}
-                    className={`text-indigo-600 shrink-0 transition-transform duration-200 ${
+                    className={`text-[#1E3A8A] shrink-0 transition-transform duration-200 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />

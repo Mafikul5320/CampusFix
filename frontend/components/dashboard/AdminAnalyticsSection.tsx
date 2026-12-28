@@ -1,19 +1,24 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Layers, ShieldCheck, Timer } from "lucide-react";
+import AnimatedCounter from "@/components/ui/motion/AnimatedCounter";
+import KpiMineralCard from "@/components/ui/motion/KpiMineralCard";
+import StaggerContainer from "@/components/ui/motion/StaggerContainer";
+import StaggerItem from "@/components/ui/motion/StaggerItem";
 import { CATEGORY_LABEL, PRIORITY_BADGE } from "@/lib/validations/ticket.schema";
 import { IAdminAnalytics } from "@/types/admin";
 import { TicketPriority } from "@/types/ticket";
 
 const DONUT_COLORS = [
-  "#6366f1",
-  "#0ea5e9",
-  "#10b981",
-  "#f59e0b",
-  "#8b5cf6",
-  "#f43f5e",
-  "#14b8a6",
-  "#94a3b8",
+  "#1E3A8A",
+  "#2563EB",
+  "#C8A24E",
+  "#059669",
+  "#E11D48",
+  "#475569",
+  "#0D9488",
+  "#94A3B8",
 ];
 
 interface AdminAnalyticsSectionProps {
@@ -25,17 +30,19 @@ export default function AdminAnalyticsSection({
   analytics,
   isLoading,
 }: AdminAnalyticsSectionProps) {
+  const prefersReduced = useReducedMotion();
+
   if (isLoading || !analytics) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-28 rounded-3xl bg-white border border-slate-200" />
+            <div key={i} className="h-[118px] rounded-2xl bg-white border border-slate-200" />
           ))}
         </div>
         <div className="grid lg:grid-cols-2 gap-6">
-          <div className="h-72 rounded-3xl bg-white border border-slate-200" />
-          <div className="h-72 rounded-3xl bg-white border border-slate-200" />
+          <div className="h-72 rounded-2xl bg-white border border-slate-200" />
+          <div className="h-72 rounded-2xl bg-white border border-slate-200" />
         </div>
       </div>
     );
@@ -51,7 +58,6 @@ export default function AdminAnalyticsSection({
   const resolutionRate =
     totalTickets > 0 ? Math.round((resolvedClosedCount / totalTickets) * 100) : 0;
 
-  // Build conic-gradient stops dynamically from real category counts
   const sortedCategories = [...categoryCounts].sort((a, b) => b.count - a.count);
   const donutGradient = (() => {
     if (totalTickets === 0 || sortedCategories.length === 0) {
@@ -72,22 +78,22 @@ export default function AdminAnalyticsSection({
     {
       label: "Open / Reopened",
       count: statusCounts.OPEN + statusCounts.REOPENED,
-      grad: "from-rose-500 to-rose-400",
+      fill: "bg-[#E11D48]",
     },
     {
       label: "Assigned / Active",
       count: statusCounts.ASSIGNED + statusCounts.IN_PROGRESS,
-      grad: "from-indigo-600 to-sky-400",
+      fill: "bg-[#1E3A8A]",
     },
     {
-      label: "Resolved",
+      label: "Awaiting Verify",
       count: statusCounts.RESOLVED,
-      grad: "from-teal-500 to-emerald-400",
+      fill: "bg-[#C8A24E]",
     },
     {
       label: "Closed",
       count: statusCounts.CLOSED,
-      grad: "from-slate-600 to-slate-400",
+      fill: "bg-[#059669]",
     },
   ];
   const maxBar = Math.max(1, ...statusBars.map((b) => b.count));
@@ -105,75 +111,51 @@ export default function AdminAnalyticsSection({
   return (
     <div className="space-y-6">
       {/* 4 System KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="dash-card p-5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase">
-              Total Tickets
-            </span>
-            <p className="text-3xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
-              {totalTickets}
-            </p>
-            <span className="text-[11px] font-extrabold text-indigo-600">
-              All Campus Reports
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <Layers size={20} />
-          </div>
-        </div>
+      <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <StaggerItem>
+          <KpiMineralCard
+            label="Total Tickets"
+            value={<AnimatedCounter value={totalTickets} />}
+            subtitle="All Campus Reports"
+            icon={Layers}
+            tone="sapphire"
+            variant="spirograph"
+          />
+        </StaggerItem>
 
-        <div className="dash-card p-5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase">
-              Open / In Progress
-            </span>
-            <p className="text-3xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
-              {activeCount}
-            </p>
-            <span className="text-[11px] font-extrabold text-amber-600">
-              {priorityMap.CRITICAL} Critical Active
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Timer size={20} />
-          </div>
-        </div>
+        <StaggerItem>
+          <KpiMineralCard
+            label="Open / In Progress"
+            value={<AnimatedCounter value={activeCount} />}
+            subtitle={`${priorityMap.CRITICAL} Critical Active`}
+            icon={Timer}
+            tone="gold"
+            variant="ribbons"
+          />
+        </StaggerItem>
 
-        <div className="dash-card p-5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase">
-              Resolved / Closed
-            </span>
-            <p className="text-3xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
-              {resolvedClosedCount}
-            </p>
-            <span className="text-[11px] font-extrabold text-teal-600">
-              {statusCounts.RESOLVED} Awaiting Verify
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
-            <CheckCircle2 size={20} />
-          </div>
-        </div>
+        <StaggerItem>
+          <KpiMineralCard
+            label="Verification & Closed"
+            value={<AnimatedCounter value={resolvedClosedCount} />}
+            subtitle={`${statusCounts.RESOLVED} Awaiting Verification`}
+            icon={CheckCircle2}
+            tone="indigo"
+            variant="prism"
+          />
+        </StaggerItem>
 
-        <div className="dash-card p-5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase">
-              Resolution Rate
-            </span>
-            <p className="text-3xl font-extrabold text-emerald-600 mt-0.5 tabular-nums">
-              {resolutionRate}%
-            </p>
-            <span className="text-[11px] font-extrabold text-emerald-700">
-              {statusCounts.CLOSED} Verified Closed
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <ShieldCheck size={20} />
-          </div>
-        </div>
-      </div>
+        <StaggerItem>
+          <KpiMineralCard
+            label="Resolution Rate"
+            value={<AnimatedCounter value={resolutionRate} suffix="%" />}
+            subtitle={`${statusCounts.CLOSED} Verified Closed`}
+            icon={ShieldCheck}
+            tone="emerald"
+            variant="rosette"
+          />
+        </StaggerItem>
+      </StaggerContainer>
 
       {/* Analytics Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -188,25 +170,28 @@ export default function AdminAnalyticsSection({
                 Distribution across campus maintenance categories
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
               Live Data
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-around gap-6">
-            <div
+            <motion.div
+              initial={prefersReduced ? undefined : { scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="relative w-44 h-44 rounded-full flex items-center justify-center shadow-inner shrink-0"
               style={{ background: donutGradient }}
             >
               <div className="w-28 h-28 rounded-full bg-white flex flex-col items-center justify-center shadow-sm">
                 <span className="text-2xl font-extrabold text-slate-900 tabular-nums">
-                  {totalTickets}
+                  <AnimatedCounter value={totalTickets} />
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Total
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-2 sm:grid-cols-1 gap-2.5 text-xs w-full max-w-[230px]">
               {sortedCategories.length === 0 ? (
@@ -252,13 +237,13 @@ export default function AdminAnalyticsSection({
                 Real-time operational breakdown across all tickets
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
               Live Analytics
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-4 items-end h-40 pt-4 px-2 border-b border-slate-100">
-            {statusBars.map((bar) => {
+            {statusBars.map((bar, idx) => {
               const heightPct = Math.max(10, Math.round((bar.count / maxBar) * 100));
               return (
                 <div
@@ -268,9 +253,15 @@ export default function AdminAnalyticsSection({
                   <span className="text-xs font-extrabold text-slate-700 tabular-nums">
                     {bar.count}
                   </span>
-                  <div
-                    className={`w-full max-w-[44px] rounded-t-xl bg-gradient-to-t ${bar.grad} transition-all duration-500`}
-                    style={{ height: `${heightPct}%` }}
+                  <motion.div
+                    initial={prefersReduced ? undefined : { height: "0%" }}
+                    animate={{ height: `${heightPct}%` }}
+                    transition={{
+                      duration: 0.55,
+                      delay: idx * 0.06,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={`w-full max-w-[44px] rounded-t-xl ${bar.fill}`}
                   />
                   <span className="text-[10px] font-bold text-slate-500 pb-2 text-center leading-tight">
                     {bar.label}
@@ -285,7 +276,7 @@ export default function AdminAnalyticsSection({
               (prio) => (
                 <div
                   key={prio}
-                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between"
+                  className="p-2.5 rounded-xl bg-[#F7F9FC] border border-slate-200/70 flex items-center justify-between"
                 >
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-extrabold border ${PRIORITY_BADGE[prio].cls}`}

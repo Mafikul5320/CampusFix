@@ -13,6 +13,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import MotionModal from "@/components/ui/motion/MotionModal";
 import { usePostCommentMutation, useTicketDetailQuery } from "@/hooks/useTickets";
 import {
   CATEGORY_LABEL,
@@ -48,10 +49,9 @@ export default function TicketDetailModal({
   const { data: ticket, isLoading, isError, error } = useTicketDetailQuery(ticketId);
   const postCommentMutation = usePostCommentMutation();
 
-  if (!ticketId) return null;
-
   const handleSendComment = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!ticketId) return;
     const parsed = commentSchema.safeParse({ message });
     if (!parsed.success) {
       setMsgError(parsed.error.issues[0]?.message || "Message is required");
@@ -70,23 +70,28 @@ export default function TicketDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl border border-slate-200 max-w-4xl w-full overflow-hidden shadow-2xl animate-view max-h-[92vh] flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-4 bg-ink text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shrink-0">
-              <MessageSquare size={16} />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-sm font-extrabold truncate">
-                {ticket
-                  ? `Ticket #${ticket.ticketCode} · ${ticket.title}`
-                  : "Loading Ticket Details..."}
-              </h3>
-              {ticket && (
-                <p className="text-[11px] text-slate-300 truncate flex items-center gap-1.5">
-                  <MapPin size={11} className="text-cyan-300 shrink-0" />
+    <MotionModal
+      isOpen={Boolean(ticketId)}
+      onClose={onClose}
+      maxWidthClass="max-w-4xl"
+    >
+      {ticketId && (
+        <div className="bg-white rounded-3xl border border-slate-200 max-w-4xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+          {/* Header */}
+          <div className="px-6 py-4 bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#172554] border-b border-[#D4AF37]/35 text-white flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-white/12 border border-[#D4AF37]/45 text-[#F3DC9B] flex items-center justify-center shrink-0">
+                <MessageSquare size={16} strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-extrabold truncate">
+                  {ticket
+                    ? `Ticket #${ticket.ticketCode} · ${ticket.title}`
+                    : "Loading Ticket Details..."}
+                </h3>
+                {ticket && (
+                  <p className="text-[11px] text-slate-200 truncate flex items-center gap-1.5">
+                    <MapPin size={11} className="text-[#F3DC9B] shrink-0" />
                   {formatTicketLocation(
                     ticket.building,
                     ticket.floor,
@@ -164,7 +169,7 @@ export default function TicketDetailModal({
                 </span>
                 {ticket.assignedStaff && (
                   <span className="inline-flex items-center gap-1">
-                    <UserCheck size={12} className="text-indigo-500" />
+                    <UserCheck size={12} className="text-[#1E3A8A]" />
                     <b className="text-slate-700">Staff:</b> {ticket.assignedStaff.name}
                   </span>
                 )}
@@ -198,75 +203,75 @@ export default function TicketDetailModal({
             {/* Before & After Photos */}
             {(ticket.attachmentUrls.length > 0 ||
               ticket.resolutionProofUrls.length > 0) && (
-              <div className="grid sm:grid-cols-2 gap-4">
-                {ticket.attachmentUrls.length > 0 && (
-                  <div>
-                    <p className="text-xs font-extrabold text-slate-700 mb-2">
-                      Before (Reported Photos)
-                    </p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {ticket.attachmentUrls.map((url, idx) => (
-                        <a
-                          key={url}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 block"
-                        >
-                          <Image
-                            src={url}
-                            alt={`Before evidence ${idx + 1}`}
-                            fill
-                            unoptimized
-                            className="object-cover hover:scale-105 transition"
-                          />
-                        </a>
-                      ))}
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {ticket.attachmentUrls.length > 0 && (
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-700 mb-2">
+                        Before (Reported Photos)
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {ticket.attachmentUrls.map((url, idx) => (
+                          <a
+                            key={url}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 block"
+                          >
+                            <Image
+                              src={url}
+                              alt={`Before evidence ${idx + 1}`}
+                              fill
+                              unoptimized
+                              className="object-cover hover:scale-105 transition"
+                            />
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {ticket.resolutionProofUrls.length > 0 && (
-                  <div>
-                    <p className="text-xs font-extrabold text-emerald-700 mb-2">
-                      After (Resolution Proof)
-                    </p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {ticket.resolutionProofUrls.map((url, idx) => (
-                        <a
-                          key={url}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="relative aspect-square rounded-xl overflow-hidden border border-emerald-300 block"
-                        >
-                          <Image
-                            src={url}
-                            alt={`After proof ${idx + 1}`}
-                            fill
-                            unoptimized
-                            className="object-cover hover:scale-105 transition"
-                          />
-                        </a>
-                      ))}
+                  {ticket.resolutionProofUrls.length > 0 && (
+                    <div>
+                      <p className="text-xs font-extrabold text-emerald-700 mb-2">
+                        After (Resolution Proof)
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {ticket.resolutionProofUrls.map((url, idx) => (
+                          <a
+                            key={url}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="relative aspect-square rounded-xl overflow-hidden border border-emerald-300 block"
+                          >
+                            <Image
+                              src={url}
+                              alt={`After proof ${idx + 1}`}
+                              fill
+                              unoptimized
+                              className="object-cover hover:scale-105 transition"
+                            />
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                </div>
+              )}
 
             {/* Status History Timeline + Discussion Split */}
             <div className="grid md:grid-cols-12 gap-5">
               {/* Vertical Audit History */}
               <div className="md:col-span-5 rounded-2xl border border-slate-200 p-4 bg-white">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-1.5">
-                  <History size={13} className="text-indigo-500" />
+                  <History size={13} className="text-[#1E3A8A]" />
                   Status History ({ticket.history.length})
                 </h4>
-                <ol className="relative border-l-2 border-indigo-100 ml-2 space-y-4">
+                <ol className="relative border-l-2 border-blue-100 ml-2 space-y-4">
                   {ticket.history.map((item) => (
                     <li key={item.id} className="pl-4 relative">
-                      <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-white absolute -left-[6px] top-1" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A8A] ring-4 ring-white absolute -left-[6px] top-1" />
                       <p className="text-xs font-extrabold text-slate-900">
                         {STATUS_BADGE[item.newStatus].label}
                       </p>
@@ -289,7 +294,7 @@ export default function TicketDetailModal({
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
                     Ticket Discussion ({ticket.comments.length})
                   </h4>
-                  <span className="text-[10px] font-bold text-indigo-600">
+                  <span className="text-[10px] font-bold text-[#1E3A8A]">
                     Reporter · Staff · Admin
                   </span>
                 </div>
@@ -312,11 +317,10 @@ export default function TicketDetailModal({
                           className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
                         >
                           <div
-                            className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl ${
-                              isMe
-                                ? "btn-primary text-white"
-                                : "bg-white border border-slate-200 text-slate-800"
-                            }`}
+                            className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl ${isMe
+                              ? "btn-primary text-white"
+                              : "bg-white border border-slate-200 text-slate-800"
+                              }`}
                           >
                             <p className="font-extrabold text-[10px] opacity-80 mb-0.5">
                               {comment.author.name} ({comment.author.role})
@@ -351,7 +355,7 @@ export default function TicketDetailModal({
                         }}
                         disabled={postCommentMutation.isPending}
                         placeholder="Write a message or update..."
-                        className="flex-1 bg-slate-100 rounded-full px-4 py-2.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                        className="flex-1 bg-slate-100 rounded-full px-4 py-2.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:ring-4 focus:ring-blue-900/10 focus:border-[#1E3A8A]"
                       />
                       <button
                         type="submit"
@@ -379,6 +383,7 @@ export default function TicketDetailModal({
           </div>
         )}
       </div>
-    </div>
+      )}
+    </MotionModal>
   );
 }

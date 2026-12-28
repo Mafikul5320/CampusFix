@@ -13,6 +13,7 @@ import {
 import { z } from "zod";
 import { useUploadImagesMutation } from "@/hooks/useAdmin";
 import { useApplyVolunteerMutation } from "@/hooks/useVolunteer";
+import MotionModal from "@/components/ui/motion/MotionModal";
 import {
   DEPARTMENT_OPTIONS,
   extractZodFieldErrors,
@@ -63,8 +64,6 @@ export default function VolunteerApplyModal({
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
-
-  if (!isOpen) return null;
 
   const updateField = <K extends keyof ApplyFormValues>(
     field: K,
@@ -127,21 +126,21 @@ export default function VolunteerApplyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
-      <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto animate-view">
+    <MotionModal isOpen={isOpen} onClose={onClose} maxWidthClass="max-w-xl">
+      <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-5 bg-ink text-white relative overflow-hidden flex items-center justify-between gap-4">
-          <div className="grid-pattern absolute inset-0 opacity-60 pointer-events-none" />
+        <div className="px-6 py-5 bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#172554] border-b border-[#D4AF37]/40 text-white relative overflow-hidden flex items-center justify-between gap-4">
+          <div className="grid-pattern absolute inset-0 opacity-35 pointer-events-none" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl btn-primary flex items-center justify-center shrink-0">
-              <Award size={19} />
+            <div className="w-10 h-10 rounded-xl bg-[#FDF8EC]/15 border border-[#D4AF37]/50 text-[#F3DC9B] flex items-center justify-center shrink-0">
+              <Award size={19} strokeWidth={1.75} />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold">
                 Campus Support Volunteer Application
               </h3>
-              <p className="text-xs text-slate-300">
-                Help resolve campus issues and earn verified service certificates
+              <p className="text-xs text-slate-200">
+                Apply to become a Campus Support Volunteer and earn verified certificates
               </p>
             </div>
           </div>
@@ -166,7 +165,7 @@ export default function VolunteerApplyModal({
               value={formData.department}
               onChange={(e) => updateField("department", e.target.value)}
               disabled={isBusy}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
             >
               <option value="">Select your department</option>
               {DEPARTMENT_OPTIONS.map((dept) => (
@@ -192,7 +191,7 @@ export default function VolunteerApplyModal({
               value={formData.skills}
               onChange={(e) => updateField("skills", e.target.value)}
               disabled={isBusy}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
             />
             {fieldErrors.skills && (
               <p className="text-rose-500 font-semibold mt-1">
@@ -207,11 +206,11 @@ export default function VolunteerApplyModal({
             </label>
             <textarea
               rows={3}
-              placeholder="Tell campus admins how you can support students and maintenance staff..."
+              placeholder="Tell admins how you can support students and campus maintenance..."
               value={formData.motivation}
               onChange={(e) => updateField("motivation", e.target.value)}
               disabled={isBusy}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
             />
             {fieldErrors.motivation && (
               <p className="text-rose-500 font-semibold mt-1">
@@ -246,9 +245,9 @@ export default function VolunteerApplyModal({
                 </button>
               </div>
             ) : (
-              <label className="block border-2 border-dashed border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 rounded-2xl p-4 text-center cursor-pointer transition">
-                <Camera size={18} className="mx-auto text-indigo-500 mb-1" />
-                <p className="font-extrabold text-indigo-700">
+              <label className="block border-2 border-dashed border-slate-300 bg-[#F7F9FC] hover:bg-blue-50/50 hover:border-[#1E3A8A]/45 rounded-2xl p-4 text-center cursor-pointer transition">
+                <Camera size={18} className="mx-auto text-[#1E3A8A] mb-1" />
+                <p className="font-extrabold text-[#1E3A8A]">
                   Upload Student ID Card Image
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -296,6 +295,6 @@ export default function VolunteerApplyModal({
           </div>
         </form>
       </div>
-    </div>
+    </MotionModal>
   );
 }

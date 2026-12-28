@@ -33,8 +33,8 @@ const PROGRESS_STAGES: { status: TicketStatus; label: string }[] = [
   { status: "OPEN", label: "Reported" },
   { status: "ASSIGNED", label: "Assigned" },
   { status: "IN_PROGRESS", label: "In Progress" },
-  { status: "RESOLVED", label: "Resolved" },
-  { status: "CLOSED", label: "Verified" },
+  { status: "RESOLVED", label: "Awaiting Verification" },
+  { status: "CLOSED", label: "Closed" },
 ];
 
 function getStageIndex(status: TicketStatus): number {
@@ -87,7 +87,7 @@ export default function TrackProgressContent() {
       {/* Overlapping Search & Live Tracker Card */}
       <section className="relative z-20 -mt-24 px-4 md:px-8 max-w-6xl mx-auto space-y-6">
         <ScrollReveal>
-          <div className="bg-white/95 rounded-[2rem] border border-slate-200/80 shadow-[0_40px_90px_-30px_rgba(15,23,42,.25)] p-6 md:p-10 backdrop-blur space-y-6">
+          <div className="bg-white/95 rounded-[2rem] border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_50px_-24px_rgba(30,58,138,0.2)] p-6 md:p-10 backdrop-blur-xl space-y-6">
             <form
               onSubmit={handleSubmit}
               className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center"
@@ -101,16 +101,16 @@ export default function TrackProgressContent() {
                   type="text"
                   value={inputCode}
                   onChange={(e) => setInputCode(e.target.value)}
-                  placeholder="Enter Ticket Code (e.g. NUB-1001 or #NUB-1005)"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3.5 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+                  placeholder="Enter Ticket ID (e.g., NUB-1001 or #NUB-1005)"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3.5 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10 outline-none transition"
                 />
               </div>
               <button
                 type="submit"
-                className="btn-primary px-7 py-3.5 rounded-2xl text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                className="btn-primary px-7 py-3.5 rounded-2xl text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <Search size={15} />
-                <span>Track Live Status</span>
+                <span>Track by Ticket ID</span>
               </button>
             </form>
 
@@ -132,7 +132,7 @@ export default function TrackProgressContent() {
                       className={`px-3 py-1 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                         selected
                           ? "btn-primary text-white border-transparent shadow-sm"
-                          : "bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
+                          : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#1E3A8A]"
                       }`}
                     >
                       #{item.ticketCode}
@@ -171,7 +171,7 @@ export default function TrackProgressContent() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-6">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-[#1E3A8A] border border-blue-200/80">
                       #{ticket.ticketCode}
                     </span>
                     <span
@@ -195,7 +195,7 @@ export default function TrackProgressContent() {
 
                   <p className="text-xs sm:text-sm text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin size={14} className="text-indigo-500" />
+                      <MapPin size={14} className="text-[#1E3A8A]" />
                       {formatTicketLocation(
                         ticket.building,
                         ticket.floor,
@@ -235,7 +235,7 @@ export default function TrackProgressContent() {
                       key={stage.status}
                       className={`p-3.5 rounded-2xl border text-center transition ${
                         current
-                          ? "bg-indigo-50 border-indigo-300 shadow-sm"
+                          ? "bg-[#EFF6FF] border-blue-300 shadow-xs"
                           : completed
                             ? "bg-emerald-50/70 border-emerald-200"
                             : "bg-slate-50 border-slate-200/80 opacity-65"
@@ -245,7 +245,7 @@ export default function TrackProgressContent() {
                         {completed ? (
                           <CheckCircle2 size={18} className="text-emerald-600" />
                         ) : current ? (
-                          <Wrench size={18} className="text-indigo-600" />
+                          <Wrench size={18} className="text-[#1E3A8A]" />
                         ) : (
                           <Clock size={18} className="text-slate-400" />
                         )}
@@ -304,7 +304,7 @@ export default function TrackProgressContent() {
             <div className="dash-card p-6 md:p-8 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <h3 className="text-base font-extrabold text-slate-900 inline-flex items-center gap-2">
-                  <History size={16} className="text-indigo-600" />
+                  <History size={16} className="text-[#1E3A8A]" />
                   Live Status &amp; Audit Timeline
                 </h3>
                 <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-600">

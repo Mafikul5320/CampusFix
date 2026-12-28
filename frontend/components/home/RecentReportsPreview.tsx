@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Search,
   ListChecks,
@@ -39,16 +40,17 @@ import {
 } from "@/types/ticket";
 import { SlaState } from "@/types/home";
 import ScrollReveal from "@/components/home/ScrollReveal";
+import AnimatedCounter from "@/components/ui/motion/AnimatedCounter";
 
 type FilterKey = "all" | "pending" | "progress" | "resolved" | "fixed" | "notfixed";
 
 const GRADIENTS = [
-  "linear-gradient(135deg,#6366f1,#06b6d4)",
-  "linear-gradient(135deg,#f43f5e,#f59e0b)",
-  "linear-gradient(135deg,#10b981,#06b6d4)",
-  "linear-gradient(135deg,#8b5cf6,#ec4899)",
-  "linear-gradient(135deg,#3b82f6,#8b5cf6)",
-  "linear-gradient(135deg,#f59e0b,#ef4444)",
+  "#1E3A8A",
+  "#2563EB",
+  "#0F766E",
+  "#8A6518",
+  "#334155",
+  "#BE123C",
 ];
 
 function initials(name: string): string {
@@ -110,8 +112,8 @@ const STATUS_META: Record<
   ASSIGNED: {
     label: "Assigned",
     group: "pending",
-    cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
-    rowColor: "#6366f1",
+    cls: "bg-blue-50 text-[#1E3A8A] border border-blue-200/80",
+    rowColor: "#1E3A8A",
     icon: <UserCheck size={11} />,
   },
   IN_PROGRESS: {
@@ -122,11 +124,11 @@ const STATUS_META: Record<
     icon: <Wrench size={11} />,
   },
   RESOLVED: {
-    label: "Resolved",
+    label: "Awaiting Verification",
     group: "resolved",
     cls: "bg-teal-50 text-teal-700 border border-teal-200",
     rowColor: "#14b8a6",
-    sub: "Awaiting verification",
+    sub: "Ready for sign-off",
     icon: <ClipboardCheck size={11} />,
   },
   CLOSED: {
@@ -200,7 +202,7 @@ function computeSla(ticket: IPublicTicket, nowMs: number): { label: string; pct:
 
   const targetHours = SLA_HOURS_BY_PRIORITY[ticket.priority];
   if (!nowMs) {
-    return { label: `${targetHours}h SLA target`, pct: 10, state: "ok" };
+    return { label: `${targetHours}h target`, pct: 10, state: "ok" };
   }
 
   const targetMs = targetHours * 3_600_000;
@@ -209,7 +211,7 @@ function computeSla(ticket: IPublicTicket, nowMs: number): { label: string; pct:
 
   if (remainingMs <= 0) {
     return {
-      label: `Breached (${formatDuration(Math.abs(remainingMs))} over)`,
+      label: `Over target (${formatDuration(Math.abs(remainingMs))})`,
       pct: 100,
       state: "breach",
     };
@@ -238,11 +240,11 @@ interface FilterGroup {
 
 const GROUPS: Record<FilterKey, FilterGroup> = {
   all: { label: "All reports", c: "#4f46e5", bg: "#eef2ff", icon: <ListChecks size={14} /> },
-  pending: { label: "Pending", c: "#0ea5e9", bg: "#f0f9ff", icon: <Hourglass size={14} /> },
+  pending: { label: "Open & Assigned", c: "#0ea5e9", bg: "#f0f9ff", icon: <Hourglass size={14} /> },
   progress: { label: "In Progress", c: "#f59e0b", bg: "#fffbeb", icon: <Wrench size={14} /> },
-  resolved: { label: "Resolved", c: "#14b8a6", bg: "#f0fdfa", icon: <ClipboardCheck size={14} /> },
-  fixed: { label: "Fixed", c: "#10b981", bg: "#ecfdf5", icon: <CircleCheck size={14} /> },
-  notfixed: { label: "Not fixed", c: "#f43f5e", bg: "#fff1f2", icon: <RotateCcw size={14} /> },
+  resolved: { label: "Awaiting Verify", c: "#14b8a6", bg: "#f0fdfa", icon: <ClipboardCheck size={14} /> },
+  fixed: { label: "Closed", c: "#10b981", bg: "#ecfdf5", icon: <CircleCheck size={14} /> },
+  notfixed: { label: "Reopened", c: "#f43f5e", bg: "#fff1f2", icon: <RotateCcw size={14} /> },
 };
 
 function countOf(key: FilterKey, tickets: IPublicTicket[]): number {
@@ -253,6 +255,7 @@ function countOf(key: FilterKey, tickets: IPublicTicket[]): number {
 export default function RecentReportsPreview() {
   const [active, setActive] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
+  const prefersReduced = useReducedMotion();
   const nowMs = useSyncExternalStore(subscribeMinuteTick, getClientMinuteBucket, () => 0);
 
   const { data, isLoading, isError, error, refetch } = usePublicTicketsQuery(10);
@@ -284,22 +287,18 @@ export default function RecentReportsPreview() {
 
   return (
     <section id="reports" className="relative overflow-hidden py-24 md:py-32">
-      {/* Background glows */}
-      <div className="absolute top-10 -left-32 w-[26rem] h-[26rem] rounded-full bg-indigo-200/40 blur-[110px] -z-10" />
-      <div className="absolute bottom-0 -right-32 w-[28rem] h-[28rem] rounded-full bg-sky-200/40 blur-[110px] -z-10" />
-
       <div className="px-4 md:px-8 max-w-7xl mx-auto">
         {/* Heading */}
         <ScrollReveal className="text-center max-w-3xl mx-auto mb-14">
-          <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[.25em] uppercase text-indigo-600 mb-5">
-            <span className="w-6 h-px bg-indigo-400" /> Recent reports{" "}
-            <span className="w-6 h-px bg-indigo-400" />
+          <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[.25em] uppercase text-[#1E3A8A] mb-5">
+            <span className="w-6 h-px bg-[#C8A24E]" /> Recent reports{" "}
+            <span className="w-6 h-px bg-[#C8A24E]" />
           </p>
           <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-            The last 10 reports, <span className="text-gradient-dark">at a glance</span>
+            Recent Campus <span className="text-[#1E3A8A]">Reports</span>
           </h2>
           <p className="text-slate-500 mt-5 leading-relaxed">
-            Pending, in progress, fixed or reopened. Every ticket shows who reported it, who is handling it and how much SLA time is left.
+            Follow live reported issues across campus buildings, assigned maintenance staff, and priority response targets.
           </p>
         </ScrollReveal>
 
@@ -314,10 +313,10 @@ export default function RecentReportsPreview() {
                 <span className="w-3 h-3 rounded-full bg-emerald-400" />
               </div>
               <div className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-400">
-                <Lock size={10} className="text-emerald-500" /> campusfix.app / tickets
+                <Lock size={10} className="text-emerald-500" /> CampusFix &middot; Live Ticket Feed
               </div>
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-bold text-indigo-600">
-                <ShieldCheck size={13} /> Live · Public feed
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FDF8EC] border border-[#EBD8A7] text-xs font-bold text-[#8A6518]">
+                <ShieldCheck size={13} /> Live &middot; Public feed
               </span>
             </div>
 
@@ -340,6 +339,17 @@ export default function RecentReportsPreview() {
                       className={`rp-tile text-left ${isActive ? "is-active" : ""}`}
                       style={{ "--tile-c": g.c, "--tile-bg": g.bg } as React.CSSProperties}
                     >
+                      {isActive && (
+                        <motion.span
+                          layoutId="rp-active-tile"
+                          transition={
+                            prefersReduced
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 380, damping: 32 }
+                          }
+                          className="absolute inset-0 rounded-[1.1rem] ring-2 ring-[#1E3A8A]/25 pointer-events-none"
+                        />
+                      )}
                       <span
                         className="col-start-1 row-start-1 w-8 h-8 rounded-lg flex items-center justify-center text-xs"
                         style={{ background: isActive ? g.c : g.bg, color: isActive ? "#fff" : g.c }}
@@ -347,7 +357,7 @@ export default function RecentReportsPreview() {
                         {g.icon}
                       </span>
                       <span className="col-start-2 row-start-1 justify-self-end text-2xl font-extrabold text-slate-900 leading-none">
-                        {isLoading ? "–" : countOf(key, tickets)}
+                        {isLoading ? "–" : <AnimatedCounter value={countOf(key, tickets)} />}
                       </span>
                       <span className="col-span-2 row-start-2 text-xs font-bold text-slate-500 rp-tile-lbl">
                         {g.label}
@@ -373,11 +383,10 @@ export default function RecentReportsPreview() {
                 <p className="text-sm font-semibold text-slate-400 shrink-0">
                   {isLoading
                     ? "Loading recent reports..."
-                    : `Showing ${visible.length} of ${tickets.length} recent reports${
-                        data && data.meta.total > tickets.length
-                          ? ` (${data.meta.total} total)`
-                          : ""
-                      }`}
+                    : `Showing ${visible.length} of ${tickets.length} recent reports${data && data.meta.total > tickets.length
+                      ? ` (${data.meta.total} total)`
+                      : ""
+                    }`}
                 </p>
               </div>
 
@@ -387,7 +396,7 @@ export default function RecentReportsPreview() {
                 <span>Issue</span>
                 <span>Priority</span>
                 <span>Assigned to</span>
-                <span>SLA</span>
+                <span>Target</span>
                 <span>Status</span>
               </div>
 
@@ -429,7 +438,7 @@ export default function RecentReportsPreview() {
                   <button
                     type="button"
                     onClick={() => refetch()}
-                    className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-xs font-bold transition cursor-pointer"
                   >
                     <RefreshCw size={13} />
                     Try again
@@ -453,24 +462,33 @@ export default function RecentReportsPreview() {
                 </div>
               ) : (
                 <ul className="flex flex-col gap-2.5">
-                  {visible.map((t, i) => {
-                    const statusInfo = STATUS_META[t.status];
-                    const catInfo = CATEGORY_META[t.category];
-                    const prioInfo = PRIO_META[t.priority];
-                    const sla = computeSla(t, nowMs);
-                    const location = formatLocation(t.building, t.floor, t.roomNumber);
+                  <AnimatePresence mode="popLayout">
+                    {visible.map((t, i) => {
+                      const statusInfo = STATUS_META[t.status];
+                      const catInfo = CATEGORY_META[t.category];
+                      const prioInfo = PRIO_META[t.priority];
+                      const sla = computeSla(t, nowMs);
+                      const location = formatLocation(t.building, t.floor, t.roomNumber);
 
-                    return (
-                      <li
-                        key={t.id}
-                        className="rp-row grid grid-cols-1 lg:grid-cols-[2.1fr_3.2fr_.9fr_1.5fr_1.6fr_1.4fr] gap-3 lg:gap-4 items-center"
-                        style={
-                          {
-                            "--row-c": statusInfo.rowColor,
-                            animationDelay: `${i * 45}ms`,
-                          } as React.CSSProperties
-                        }
-                      >
+                      return (
+                        <motion.li
+                          key={t.id}
+                          layout={!prefersReduced}
+                          initial={prefersReduced ? undefined : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                          transition={{
+                            duration: 0.28,
+                            delay: prefersReduced ? 0 : Math.min(i * 0.03, 0.2),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="rp-row grid grid-cols-1 lg:grid-cols-[2.1fr_3.2fr_.9fr_1.5fr_1.6fr_1.4fr] gap-3 lg:gap-4 items-center"
+                          style={
+                            {
+                              "--row-c": statusInfo.rowColor,
+                            } as React.CSSProperties
+                          }
+                        >
                         {/* Reporter */}
                         <div className="flex items-center gap-3 min-w-0">
                           <span
@@ -500,7 +518,7 @@ export default function RecentReportsPreview() {
                           <p className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap">
                             <Link
                               href={`/track?code=${encodeURIComponent(t.ticketCode)}`}
-                              className="font-extrabold text-indigo-600 hover:underline"
+                              className="font-extrabold text-[#1E3A8A] hover:underline"
                             >
                               #{t.ticketCode}
                             </Link>
@@ -568,7 +586,7 @@ export default function RecentReportsPreview() {
                                     Unassigned
                                   </b>
                                   <span className="block text-xs text-slate-400 truncate">
-                                    Waiting for manager
+                                    Awaiting assignment
                                   </span>
                                 </span>
                               </>
@@ -576,21 +594,20 @@ export default function RecentReportsPreview() {
                           </div>
                         </div>
 
-                        {/* SLA */}
+                        {/* Target */}
                         <div>
                           <span className="lg:hidden block text-[.62rem] font-extrabold uppercase tracking-[.1em] text-slate-400 mb-1">
-                            SLA
+                            Target
                           </span>
                           <p
-                            className={`flex items-center gap-1.5 text-xs font-bold ${
-                              sla.state === "warn"
-                                ? "text-amber-600"
-                                : sla.state === "breach"
-                                  ? "text-rose-600"
-                                  : sla.state === "done"
-                                    ? "text-emerald-700"
-                                    : "text-slate-600"
-                            }`}
+                            className={`flex items-center gap-1.5 text-xs font-bold ${sla.state === "warn"
+                              ? "text-amber-600"
+                              : sla.state === "breach"
+                                ? "text-rose-600"
+                                : sla.state === "done"
+                                  ? "text-emerald-700"
+                                  : "text-slate-600"
+                              }`}
                           >
                             <SlaIcon state={sla.state} />
                             {sla.label}
@@ -599,12 +616,12 @@ export default function RecentReportsPreview() {
                             <span
                               className={`block h-full rounded-full ${
                                 sla.state === "done"
-                                  ? "bg-gradient-to-r from-emerald-400 to-teal-400"
+                                  ? "bg-emerald-600"
                                   : sla.state === "warn"
-                                    ? "bg-gradient-to-r from-amber-400 to-orange-500"
+                                    ? "bg-amber-500"
                                     : sla.state === "breach"
-                                      ? "bg-gradient-to-r from-rose-400 to-red-600"
-                                      : "bg-gradient-to-r from-emerald-400 to-blue-400"
+                                      ? "bg-rose-600"
+                                      : "bg-[#1E3A8A]"
                               }`}
                               style={{ width: `${sla.pct}%` }}
                             />
@@ -624,9 +641,10 @@ export default function RecentReportsPreview() {
                             {formatRelativeTime(t.createdAt, nowMs)}
                           </span>
                         </div>
-                      </li>
-                    );
-                  })}
+                        </motion.li>
+                      );
+                    })}
+                  </AnimatePresence>
                 </ul>
               )}
 

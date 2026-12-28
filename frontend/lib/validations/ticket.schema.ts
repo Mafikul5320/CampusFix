@@ -31,19 +31,19 @@ export const CATEGORY_LABEL: Record<TicketCategory, string> = {
 };
 
 export const STATUS_BADGE: Record<TicketStatus, { label: string; cls: string }> = {
-  OPEN:        { label: "Open",        cls: "bg-sky-50 text-sky-700 border-sky-200" },
-  ASSIGNED:    { label: "Assigned",    cls: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-  IN_PROGRESS: { label: "In Progress", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-  RESOLVED:    { label: "Resolved",    cls: "bg-teal-50 text-teal-700 border-teal-200" },
-  CLOSED:      { label: "Closed",      cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  REOPENED:    { label: "Reopened",    cls: "bg-rose-50 text-rose-700 border-rose-200" },
+  OPEN:        { label: "Open",        cls: "bg-slate-100 text-slate-700 border-slate-200" },
+  ASSIGNED:    { label: "Assigned",    cls: "bg-blue-50 text-[#1E3A8A] border-blue-200/80" },
+  IN_PROGRESS: { label: "In Progress", cls: "bg-[#FDF8EC] text-[#8A6518] border-[#EBD8A7]" },
+  RESOLVED:    { label: "Awaiting Verification", cls: "bg-teal-50 text-teal-700 border-teal-200/80" },
+  CLOSED:      { label: "Closed",      cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" },
+  REOPENED:    { label: "Reopened",    cls: "bg-rose-50 text-rose-700 border-rose-200/80" },
 };
 
 export const PRIORITY_BADGE: Record<TicketPriority, { label: string; cls: string }> = {
   LOW:      { label: "Low",      cls: "bg-slate-100 text-slate-600 border-slate-200" },
-  MEDIUM:   { label: "Medium",   cls: "bg-amber-50 text-amber-700 border-amber-200" },
-  HIGH:     { label: "High",     cls: "bg-orange-50 text-orange-700 border-orange-200" },
-  CRITICAL: { label: "Critical", cls: "bg-rose-600 text-white border-rose-600" },
+  MEDIUM:   { label: "Medium",   cls: "bg-amber-50 text-amber-700 border-amber-200/80" },
+  HIGH:     { label: "High",     cls: "bg-orange-50 text-orange-700 border-orange-200/80" },
+  CRITICAL: { label: "Critical", cls: "bg-rose-50 text-rose-700 border-rose-200/80" },
 };
 
 export const createTicketSchema = z.object({

@@ -1,53 +1,58 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Timer, TrendingUp, ShieldCheck, Clock,
-  GraduationCap, BookOpen, Wrench, Briefcase, UserCog,
+  Timer, ShieldCheck, Clock, Sparkles,
+  GraduationCap, BookOpen, Wrench, Award, UserCog,
   ArrowUp,
 } from "lucide-react";
 import CopyrightYear from "@/components/layout/CopyrightYear";
 
 const FOOTER_PILLS = [
-  { icon: Timer,      label: "SLA tracking" },
-  { icon: TrendingUp, label: "Auto escalation" },
-  { icon: ShieldCheck,label: "Role-based access" },
-  { icon: Clock,      label: "Audit trail" },
+  { icon: Sparkles, label: "AI photo intake" },
+  { icon: Timer, label: "Priority tracking" },
+  { icon: ShieldCheck, label: "Fix verification" },
+  { icon: Clock, label: "Full audit trail" },
 ];
 
 const PLATFORM_LINKS = [
-  { href: "/",              label: "Home" },
-  { href: "/about",         label: "About" },
-  { href: "/features",      label: "Features" },
-  { href: "/track",         label: "Track progress" },
-  { href: "/campus-impact", label: "Better campus" },
-  { href: "/contact",       label: "Contact & support" },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/features", label: "Features" },
+  { href: "/track", label: "Track ticket" },
+  { href: "/campus-impact", label: "Campus impact" },
+  { href: "/contact", label: "Contact desk" },
 ];
 
 const ROLE_LINKS = [
   { icon: GraduationCap, label: "Student" },
-  { icon: BookOpen,      label: "Teacher" },
-  { icon: Wrench,        label: "Maintenance staff" },
-  { icon: Briefcase,     label: "Department manager" },
-  { icon: UserCog,       label: "System administrator" },
+  { icon: BookOpen, label: "Faculty member" },
+  { icon: Award, label: "Campus Support Volunteer" },
+  { icon: Wrench, label: "Maintenance staff" },
+  { icon: UserCog, label: "Administrator" },
 ];
 
 const CAPABILITY_LINKS = [
-  "Smart department routing",
-  "SLA & auto escalation",
-  "Ticket-based live chat",
-  "Reporter verification",
-  "Recurring problem detection",
-  "Audit trail",
+  "AI Photo-to-Ticket Assistant",
+  "#NUB Ticket Tracking",
+  "Staff Repair Workbench",
+  "Ticket-Based Live Chat",
+  "Reporter Fix Verification",
+  "Volunteer QR Certificates",
 ];
 
 export default function Footer() {
   return (
-    <footer id="footer" className="relative isolate overflow-hidden bg-ink text-slate-400 rounded-t-[2.5rem]">
+    <footer
+      id="footer"
+      className="relative isolate overflow-hidden bg-white border-t border-slate-200/85 text-slate-600 rounded-t-[2.5rem] shadow-[0_-12px_36px_-24px_rgba(30,58,138,0.12)]"
+    >
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#C8A24E]/60 to-transparent"
+      />
       <div className="max-w-7xl mx-auto px-5 md:px-8 pt-16 md:pt-20">
-
         {/* Main columns */}
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
-
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
@@ -59,15 +64,17 @@ export default function Footer() {
                 unoptimized
                 className="w-11 h-11 object-contain shrink-0"
               />
-              <span className="text-2xl font-extrabold text-white tracking-tight">Campus<span className="text-gradient">Fix</span></span>
+              <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                Campus<span className="text-[#1E3A8A]">Fix</span>
+              </span>
             </Link>
-            <p className="mt-5 text-sm leading-relaxed max-w-sm">
-              University campus problem resolution and operations management. Every problem becomes a trackable ticket with an owner, a deadline and a verified finish.
+            <p className="mt-5 text-sm text-slate-500 leading-relaxed max-w-sm">
+              University campus problem resolution and volunteer operations. Every reported issue becomes a tracked ticket with clear ownership and verified closure.
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {FOOTER_PILLS.map((p) => (
                 <li key={p.label} className="ft-pill">
-                  <p.icon size={12} />
+                  <p.icon size={12} strokeWidth={1.75} />
                   {p.label}
                 </li>
               ))}
@@ -93,7 +100,7 @@ export default function Footer() {
               {ROLE_LINKS.map((r) => (
                 <li key={r.label}>
                   <Link href="/#reports" className="ft-link flex items-center gap-2">
-                    <span className="ft-ico"><r.icon size={12} /></span>
+                    <span className="ft-ico"><r.icon size={12} strokeWidth={1.75} /></span>
                     {r.label}
                   </Link>
                 </li>
@@ -113,14 +120,14 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 py-8 border-t border-white/10 flex flex-col-reverse md:flex-row items-center justify-between gap-6 text-sm">
+        <div className="mt-12 py-8 border-t border-slate-200/80 flex flex-col-reverse md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
           <p className="text-center md:text-left">
-            &copy; <CopyrightYear /> CampusFix. All rights reserved.
+            &copy; <CopyrightYear /> CampusFix &middot; University Campus Operations.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 font-medium">
-            <Link href="/about" className="hover:text-white transition">About</Link>
-            <Link href="/features" className="hover:text-white transition">Features</Link>
-            <Link href="/contact" className="hover:text-white transition">Contact</Link>
+            <Link href="/about" className="hover:text-[#1E3A8A] transition">About</Link>
+            <Link href="/features" className="hover:text-[#1E3A8A] transition">Features</Link>
+            <Link href="/contact" className="hover:text-[#1E3A8A] transition">Contact</Link>
             <a href="#" className="ft-top" aria-label="Back to top">
               Back to top <ArrowUp size={12} />
             </a>

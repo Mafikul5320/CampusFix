@@ -153,10 +153,9 @@ export default function ProfileView({
     <section className="space-y-6 animate-view">
       {/* Hero Profile Cover Card */}
       <div className="dash-card overflow-hidden">
-        <div className="relative h-32 sm:h-36 bg-ink overflow-hidden">
+        <div className="relative h-32 sm:h-36 bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] overflow-hidden">
           <div className="grid-pattern absolute inset-0 opacity-60" />
-          <div className="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-indigo-500/35 blur-3xl" />
-          <div className="absolute -bottom-12 left-12 w-48 h-48 rounded-full bg-cyan-500/25 blur-3xl" />
+          <div className="grid-pattern absolute inset-0 opacity-35 pointer-events-none" />
         </div>
 
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
@@ -181,7 +180,7 @@ export default function ProfileView({
                 <label
                   htmlFor="profile-avatar-upload"
                   title="Change profile photo"
-                  className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-ink/85 hover:bg-indigo-600 text-white flex items-center justify-center cursor-pointer transition shadow"
+                  className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-[#1E3A8A]/90 hover:bg-[#172554] text-white flex items-center justify-center cursor-pointer transition shadow-sm"
                 >
                   {uploadMutation.isPending ? (
                     <Loader2 size={13} className="animate-spin" />
@@ -204,7 +203,7 @@ export default function ProfileView({
                   <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                     {user.name}
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
                     {user.role}
                   </span>
                 </div>
@@ -253,7 +252,7 @@ export default function ProfileView({
                     value={formData.name}
                     onChange={(e) => updateField("name", e.target.value)}
                     disabled={isBusy}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   />
                 </div>
                 {fieldErrors.name && (
@@ -292,11 +291,11 @@ export default function ProfileView({
                   />
                   <input
                     type="text"
-                    placeholder="e.g., STU-2025-001"
+                    placeholder="e.g., 41250102654"
                     value={formData.universityId ?? ""}
                     onChange={(e) => updateField("universityId", e.target.value)}
                     disabled={isBusy}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   />
                 </div>
               </div>
@@ -316,7 +315,7 @@ export default function ProfileView({
                     value={formData.phone ?? ""}
                     onChange={(e) => updateField("phone", e.target.value)}
                     disabled={isBusy}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   />
                 </div>
                 {fieldErrors.phone && (
@@ -339,7 +338,7 @@ export default function ProfileView({
                     value={formData.department ?? ""}
                     onChange={(e) => updateField("department", e.target.value)}
                     disabled={isBusy}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   >
                     <option value="">Select Department</option>
                     {DEPARTMENT_OPTIONS.map((dept) => (
@@ -364,7 +363,7 @@ export default function ProfileView({
                     value={formData.designation ?? "Student"}
                     onChange={(e) => updateField("designation", e.target.value)}
                     disabled={isBusy}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                   >
                     {DESIGNATION_OPTIONS.map((d) => (
                       <option key={d} value={d}>
@@ -401,7 +400,7 @@ export default function ProfileView({
                       value={formData.building ?? ""}
                       onChange={(e) => updateField("building", e.target.value)}
                       disabled={isBusy}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                     />
                   </div>
                 </div>
@@ -421,7 +420,7 @@ export default function ProfileView({
                       value={formData.floor ?? ""}
                       onChange={(e) => updateField("floor", e.target.value)}
                       disabled={isBusy}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
                     />
                   </div>
                 </div>
@@ -460,7 +459,7 @@ export default function ProfileView({
               <h3 className="text-base font-extrabold text-slate-900">
                 Ticket Activity
               </h3>
-              <span className="text-xs font-extrabold text-indigo-600">
+              <span className="text-xs font-extrabold text-[#1E3A8A]">
                 Live Sync
               </span>
             </div>
@@ -496,7 +495,7 @@ export default function ProfileView({
               <button
                 type="button"
                 onClick={onViewTickets}
-                className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#1E3A8A] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <Ticket size={14} />
                 View Tickets
@@ -513,19 +512,19 @@ export default function ProfileView({
           </div>
 
           <div className="dash-card p-6 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1E3A8A]">
               <ShieldCheck size={15} />
-              Role Permissions
+              Portal Access
             </div>
             <p className="text-sm font-extrabold text-slate-900">
               Signed in as {user.role}
             </p>
             <p className="text-xs text-slate-500 leading-relaxed">
               {user.role === "ADMIN"
-                ? "You have full system access to dispatch tickets, manage staff workloads, view campus analytics, and update user roles."
+                ? "You can dispatch tickets, monitor staff workloads, review volunteer applications, view analytics, and manage user accounts."
                 : user.role === "STAFF"
-                  ? "You can manage tickets assigned to you, update work progress, upload repair proof photos, and message reporters."
-                  : "You can report campus facility issues, track live SLA status, chat with assigned staff, and verify or reopen completed repairs."}
+                  ? "You can manage assigned tickets, upload after-repair proof photos, message reporters, and claim verified volunteer certificates."
+                  : "You can report campus issues, track live repair updates, chat with assigned staff, and verify or reopen completed repairs."}
             </p>
           </div>
         </div>

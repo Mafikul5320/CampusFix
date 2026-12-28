@@ -21,21 +21,25 @@ export default function LottiePlayer({
   const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let isCancelled = false;
 
-    fetch(animationPath, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load animation");
-        return res.json() as Promise<Record<string, unknown>>;
-      })
-      .then((data) => {
-        setAnimationData(data);
-      })
-      .catch(() => {
-        // Ignore abort or fetch errors
-      });
+    const loadAnimation = async () => {
+      try {
+        const res = await fetch(animationPath);
+        if (!res.ok) return;
+        const data = (await res.json()) as Record<string, unknown>;
+        if (!isCancelled) {
+          setAnimationData(data);
+        }
+      } catch {
+        // Ignore network errors for decorative auth animation
+      }
+    };
 
-    return () => controller.abort();
+    void loadAnimation();
+    return () => {
+      isCancelled = true;
+    };
   }, [animationPath]);
 
   if (!animationData) {
@@ -44,7 +48,7 @@ export default function LottiePlayer({
         className={`${className} rounded-2xl bg-white/50 animate-pulse flex items-center justify-center`}
         aria-hidden="true"
       >
-        <div className="w-10 h-10 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+        <div className="w-10 h-10 rounded-full border-2 border-blue-100 border-t-[#1E3A8A] animate-spin" />
       </div>
     );
   }

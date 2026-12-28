@@ -1,12 +1,9 @@
 import {
   MapPin,
   Camera,
-  Flag,
-  Route,
+  SlidersHorizontal,
   UserCheck,
-  Copy,
   Timer,
-  TrendingUp,
   MessageSquare,
   Images,
   Bell,
@@ -22,32 +19,30 @@ import {
   Droplets,
   Briefcase,
   ArrowRight,
-  TriangleAlert,
   Wrench,
   Send,
   Check,
   Circle,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import ScrollReveal from "@/components/home/ScrollReveal";
 
 const LIFECYCLE = [
-  { label: "Open",        color: "bg-sky-500" },
-  { label: "Triaged",     color: "bg-violet-500" },
-  { label: "Assigned",    color: "bg-indigo-500" },
-  { label: "In Progress", color: "bg-amber-500" },
-  { label: "Resolved",    color: "bg-teal-500" },
-  { label: "Verified",    color: "", hot: true },
-  { label: "Closed",      color: "bg-emerald-500" },
+  { label: "Open",                  color: "bg-sky-600" },
+  { label: "Assigned",              color: "bg-[#1E3A8A]" },
+  { label: "In Progress",           color: "bg-amber-500" },
+  { label: "Awaiting Verification", color: "", hot: true },
+  { label: "Closed",                color: "bg-emerald-600" },
 ];
 
 const AUDIT = [
-  { time: "10:00 AM", label: "Student reported problem", border: "border-indigo-500", text: "text-indigo-600" },
-  { time: "10:15 AM", label: "Manager assigned Staff A", border: "border-indigo-500", text: "text-indigo-600" },
-  { time: "10:30 AM", label: "Staff started work",       border: "border-sky-500",    text: "text-sky-600" },
-  { time: "01:00 PM", label: "Staff marked as Resolved", border: "border-sky-500",    text: "text-sky-600" },
-  { time: "01:30 PM", label: "Student verified",         border: "border-emerald-500",text: "text-emerald-600" },
-  { time: "01:35 PM", label: "Ticket closed",            border: "border-emerald-500",text: "text-emerald-600", filled: true },
+  { time: "10:00 AM", label: "Student reported issue",      border: "border-[#1E3A8A]", text: "text-[#1E3A8A]" },
+  { time: "10:15 AM", label: "Admin assigned Staff A",      border: "border-[#1E3A8A]", text: "text-[#1E3A8A]" },
+  { time: "10:30 AM", label: "Staff started repair",        border: "border-[#C8A24E]", text: "text-[#8A6518]" },
+  { time: "01:00 PM", label: "Awaiting reporter verify",    border: "border-[#C8A24E]", text: "text-[#8A6518]" },
+  { time: "01:30 PM", label: "Student verified resolution", border: "border-emerald-600", text: "text-emerald-700" },
+  { time: "01:35 PM", label: "Ticket closed",               border: "border-emerald-600", text: "text-emerald-700", filled: true },
 ];
 
 interface StepItem {
@@ -63,34 +58,34 @@ const STEPS: StepItem[] = [
   {
     eyebrow: "Step 01 · Report",
     title: "Report once. Get a trackable ticket.",
-    text: "Pick the category, building, floor and room, set a priority and attach a photo. CampusFix creates a unique Ticket ID the moment you submit.",
+    text: "Choose a category, building, floor, and room—or upload a photo with the AI assistant—and CampusFix generates a unique #NUB Ticket ID.",
     chips: [
       { icon: MapPin, label: "Category & location" },
       { icon: Camera, label: "Photo evidence" },
-      { icon: Flag,   label: "Low → Critical" },
+      { icon: Sparkles, label: "AI photo intake" },
     ],
     side: "right",
     visual: "step1",
   },
   {
-    eyebrow: "Step 02 · Route & assign",
-    title: "Routed to the right department, automatically.",
-    text: "Category and location decide which department owns the problem. The manager then assigns a responsible staff member, or reassigns when needed.",
+    eyebrow: "Step 02 · Triage & assign",
+    title: "Dispatched by admins with live workload balance.",
+    text: "Administrators inspect incoming reports, set priority if needed, and assign active maintenance staff or Campus Support Volunteers.",
     chips: [
-      { icon: Route,     label: "Smart routing" },
+      { icon: SlidersHorizontal, label: "Priority review" },
       { icon: UserCheck, label: "Staff assignment" },
-      { icon: Copy,      label: "Duplicate detection" },
+      { icon: Briefcase, label: "Active load view" },
     ],
     side: "left",
     visual: "step2",
   },
   {
-    eyebrow: "Step 03 · SLA & escalation",
-    title: "The clock starts the moment it's assigned.",
-    text: "Every category has a resolution time based on priority. If the SLA runs out, the ticket is marked as breached and escalates on its own.",
+    eyebrow: "Step 03 · Response targets",
+    title: "Clear turnaround goals for every priority.",
+    text: "Each ticket displays a target response window based on urgency—helping teams prioritize critical electrical or lab faults ahead of routine upkeep.",
     chips: [
-      { icon: Timer,      label: "SLA countdown" },
-      { icon: TrendingUp, label: "Auto escalation" },
+      { icon: Timer, label: "Target guidelines" },
+      { icon: ShieldCheck, label: "Priority visibility" },
     ],
     side: "right",
     visual: "step3",
@@ -98,23 +93,23 @@ const STEPS: StepItem[] = [
   {
     eyebrow: "Step 04 · Work & communicate",
     title: "Talk directly to the person fixing it.",
-    text: "Each ticket has its own live chat between the reporter and the assigned staff. Share photos, ask for details and follow the work, all saved as conversation history.",
+    text: "Every ticket includes a dedicated live thread between the reporter, assigned staff, and operations admins—saved permanently in the ticket record.",
     chips: [
       { icon: MessageSquare, label: "Ticket-based chat" },
-      { icon: Images,        label: "Photo evidence" },
-      { icon: Bell,          label: "Status updates" },
+      { icon: Images, label: "Repair photos" },
+      { icon: Bell, label: "Live updates" },
     ],
     side: "left",
     visual: "step4",
   },
   {
     eyebrow: "Step 05 · Verify & close",
-    title: "Closed only when you say it's fixed.",
-    text: "Staff mark the ticket as Resolved and submit evidence. The reporter then verifies the result. If it isn't fixed, one tap reopens the ticket and the staff work on it again.",
+    title: "Closed only when you confirm the fix.",
+    text: "Staff submit resolution notes and after-repair photos. You review the result, leave a 1–5 star rating, or reopen the ticket if further work is needed.",
     chips: [
       { icon: ShieldCheck, label: "Reporter verification" },
-      { icon: RotateCcw,   label: "Reopen" },
-      { icon: Star,        label: "Feedback" },
+      { icon: RotateCcw, label: "One-tap reopen" },
+      { icon: Star, label: "Quality rating" },
     ],
     side: "right",
     visual: "step5",
@@ -124,7 +119,6 @@ const STEPS: StepItem[] = [
 function Step1Visual() {
   return (
     <div className="relative">
-      <div className="vis-glow bg-indigo-400/25" />
       <div className="vis-card p-5 md:p-6">
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs font-bold tracking-wider text-slate-400">TICKET #NUB-1025</span>
@@ -138,7 +132,7 @@ function Step1Visual() {
           <div className="field">
             <span className="block text-[.65rem] font-bold uppercase tracking-widest text-slate-400 mb-1">Category</span>
             <b className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-              <Monitor size={14} className="text-indigo-500" /> Projector
+              <Monitor size={14} className="text-[#1E3A8A]" /> Projector
             </b>
           </div>
           <div className="field">
@@ -150,12 +144,12 @@ function Step1Visual() {
           <div className="field col-span-2">
             <span className="block text-[.65rem] font-bold uppercase tracking-widest text-slate-400 mb-1">Location</span>
             <b className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-              <Building2 size={14} className="text-indigo-500" /> Building A · Floor 3 · Room 304
+              <Building2 size={14} className="text-[#1E3A8A]" /> Building A · Floor 3 · Room 304
             </b>
           </div>
         </div>
         <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-          <span className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-indigo-500 flex items-center justify-center">
+          <span className="w-9 h-9 rounded-xl bg-blue-50/85 border border-blue-100 text-[#1E3A8A] flex items-center justify-center">
             <ImageIcon size={16} />
           </span>
           1 photo attached
@@ -168,16 +162,15 @@ function Step1Visual() {
 function Step2Visual() {
   return (
     <div className="relative">
-      <div className="vis-glow bg-violet-400/25" />
       <div className="vis-card p-5 md:p-6">
         <p className="text-xs font-bold tracking-wider text-slate-400 mb-4">DEPARTMENT ROUTING</p>
         <div className="space-y-3">
           <div className="route route-active">
-            <span className="font-semibold text-indigo-800 flex items-center gap-2">
-              <Monitor size={14} className="text-indigo-500" /> Projector problem
+            <span className="font-semibold text-[#1E3A8A] flex items-center gap-2">
+              <Monitor size={14} className="text-[#1E3A8A]" /> Projector problem
             </span>
-            <ArrowRight size={14} className="text-indigo-400 shrink-0" />
-            <span className="font-bold text-indigo-800 text-right">ICT Department</span>
+            <ArrowRight size={14} className="text-[#C8A24E] shrink-0" />
+            <span className="font-bold text-[#1E3A8A] text-right">ICT Department</span>
           </div>
           <div className="route">
             <span className="font-semibold text-slate-600 flex items-center gap-2">
@@ -194,15 +187,15 @@ function Step2Visual() {
             <span className="font-bold text-slate-700 text-right">Plumbing / Maintenance</span>
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-100 px-4 py-3">
+        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/85 px-4 py-3">
           <span className="w-9 h-9 rounded-xl btn-primary text-white flex items-center justify-center shrink-0">
             <Briefcase size={15} />
           </span>
           <div className="text-sm">
-            <p className="font-bold text-slate-900 leading-tight">Manager assigns staff</p>
-            <p className="text-slate-500 text-xs">ICT Department · Ticket #NUB-1025</p>
+            <p className="font-bold text-slate-900 leading-tight">Admin assigns staff</p>
+            <p className="text-slate-500 text-xs">ICT Support · Ticket #NUB-1025</p>
           </div>
-          <span className="ml-auto pill bg-indigo-100 text-indigo-600 border-indigo-200">Assigned</span>
+          <span className="ml-auto pill bg-blue-50 text-[#1E3A8A] border-blue-200">Assigned</span>
         </div>
       </div>
     </div>
@@ -212,25 +205,24 @@ function Step2Visual() {
 function Step3Visual() {
   return (
     <div className="relative">
-      <div className="vis-glow bg-amber-400/25" />
       <div className="vis-card p-5 md:p-6">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold tracking-wider text-slate-400">TIME REMAINING</span>
+          <span className="text-xs font-bold tracking-wider text-slate-400">TARGET RESPONSE</span>
           <span className="pill bg-amber-50 text-amber-600 border-amber-200 gap-1">
-            <TriangleAlert size={11} /> SLA warning
+            <Timer size={11} /> Priority target
           </span>
         </div>
-        <p className="text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums">00:24:10</p>
+        <p className="text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums">01:36:10</p>
         <div className="mt-4 h-2 rounded-full bg-slate-100 overflow-hidden">
-          <div className="h-full w-[80%] rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-500" />
+          <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-[#1E40AF] to-[#1E3A8A]" />
         </div>
-        <p className="text-xs text-slate-400 mt-2">Critical issue · 2 hour SLA</p>
+        <p className="text-xs text-slate-400 mt-2">Critical priority · 2-hour turnaround target</p>
         <div className="grid grid-cols-4 gap-2 mt-5">
           {[
             ["2h", "Critical"],
-            ["4h", "Cleaning"],
-            ["8h", "Plumbing"],
-            ["24h", "IT"],
+            ["8h", "High"],
+            ["24h", "Medium"],
+            ["48h", "Low"],
           ].map(([t, l]) => (
             <div key={l} className="sla-tile">
               <b className="block text-base font-extrabold text-slate-900 leading-tight">{t}</b>
@@ -239,11 +231,11 @@ function Step3Visual() {
           ))}
         </div>
         <div className="mt-5 flex items-center justify-between gap-1 text-xs font-bold">
-          <span className="esc esc-on"><Wrench size={12} /> Staff</span>
+          <span className="esc esc-on"><Clock size={12} /> Reported</span>
           <ChevronRight size={10} className="text-slate-300" />
-          <span className="esc"><Briefcase size={12} /> Manager</span>
+          <span className="esc"><UserCheck size={12} /> Assigned</span>
           <ChevronRight size={10} className="text-slate-300" />
-          <span className="esc"><ShieldCheck size={12} /> Admin</span>
+          <span className="esc"><ShieldCheck size={12} /> Verified</span>
         </div>
       </div>
     </div>
@@ -253,10 +245,9 @@ function Step3Visual() {
 function Step4Visual() {
   return (
     <div className="relative">
-      <div className="vis-glow bg-sky-400/25" />
       <div className="vis-card overflow-hidden">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 bg-slate-50/70">
-          <span className="relative w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 text-white flex items-center justify-center shrink-0">
+          <span className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#1E40AF] to-[#172554] text-white flex items-center justify-center shrink-0">
             <Wrench size={15} />
             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />
           </span>
@@ -302,14 +293,13 @@ function Step4Visual() {
 function Step5Visual() {
   return (
     <div className="relative">
-      <div className="vis-glow bg-emerald-400/25" />
       <div className="vis-card p-5 md:p-6">
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs font-bold tracking-wider text-slate-400">TICKET #NUB-1025</span>
-          <span className="pill bg-teal-50 text-teal-600 border-teal-200">Resolved</span>
+          <span className="pill bg-teal-50 text-teal-700 border-teal-200">Awaiting Verification</span>
         </div>
         <div className="flex items-start gap-3 rounded-2xl bg-slate-50 border border-slate-100 p-4">
-          <span className="w-9 h-9 shrink-0 rounded-xl bg-white border border-slate-200 text-indigo-500 flex items-center justify-center">
+          <span className="w-9 h-9 shrink-0 rounded-xl bg-blue-50/85 border border-blue-100 text-[#1E3A8A] flex items-center justify-center">
             <Wrench size={15} />
           </span>
           <div className="text-sm">
@@ -354,30 +344,25 @@ const VISUALS: Record<StepItem["visual"], React.ReactNode> = {
 export default function HowItWorksSection() {
   return (
     <section id="about" className="relative overflow-hidden py-24 md:py-32">
-      {/* Decorative glows */}
-      <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[46rem] h-[22rem] rounded-full bg-indigo-200/40 blur-[110px] -z-10" />
-      <div className="absolute top-1/2 -right-32 w-[26rem] h-[26rem] rounded-full bg-cyan-200/40 blur-[110px] -z-10" />
-      <div className="absolute bottom-0 -left-32 w-[26rem] h-[26rem] rounded-full bg-violet-200/40 blur-[110px] -z-10" />
-
       <div className="px-4 md:px-8 max-w-7xl mx-auto">
         {/* Heading */}
         <ScrollReveal className="text-center max-w-3xl mx-auto mb-12">
-          <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[.25em] uppercase text-indigo-600 mb-5">
-            <span className="w-6 h-px bg-indigo-400" /> How it works <span className="w-6 h-px bg-indigo-400" />
+          <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[.25em] uppercase text-[#1E3A8A] mb-5">
+            <span className="w-6 h-px bg-[#C8A24E]" /> How it works <span className="w-6 h-px bg-[#C8A24E]" />
           </p>
           <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-            Every problem gets a ticket, an owner and a{" "}
-            <span className="text-gradient-dark">deadline</span>
+            Every issue gets a ticket, an owner, and a{" "}
+            <span className="text-[#1E3A8A]">clear finish</span>
           </h2>
           <p className="text-slate-500 mt-5 leading-relaxed">
-            CampusFix carries each campus problem through assignment, SLA tracking, live chat and reporter verification, until it is truly fixed.
+            CampusFix guides each report from intake through staff assignment, live chat, and reporter verification until it is truly resolved.
           </p>
         </ScrollReveal>
 
         {/* Lifecycle strip */}
         <ScrollReveal className="mb-20 md:mb-24 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
           <div className="flex md:justify-center">
-            <ol className="flex items-center gap-2 shrink-0 p-2 rounded-full bg-white/80 border border-slate-200/80 shadow-lg shadow-slate-200/60 backdrop-blur">
+            <ol className="flex items-center gap-2 shrink-0 p-2 rounded-full bg-white/90 border border-slate-200/85 shadow-[0_6px_20px_-10px_rgba(30,58,138,0.12)] backdrop-blur">
               {LIFECYCLE.map((s, i) => (
                 <li key={s.label} className="flex items-center gap-2">
                   {i > 0 && <ChevronRight size={10} className="text-slate-300 shrink-0" />}
@@ -412,7 +397,7 @@ export default function HowItWorksSection() {
 
                   {/* Text side */}
                   <div className={isLeft ? "md:order-2 md:text-left" : "md:text-right"}>
-                    <p className="text-[.72rem] font-extrabold uppercase tracking-[.2em] text-indigo-600 mb-3">
+                    <p className="text-[.72rem] font-extrabold uppercase tracking-[.2em] text-[#1E3A8A] mb-3">
                       {step.eyebrow}
                     </p>
                     <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
@@ -427,7 +412,7 @@ export default function HowItWorksSection() {
                           key={c.label}
                           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600"
                         >
-                          <c.icon size={12} className="text-indigo-500" />
+                          <c.icon size={12} className="text-[#1E3A8A]" />
                           {c.label}
                         </span>
                       ))}
@@ -445,10 +430,10 @@ export default function HowItWorksSection() {
         </div>
 
         {/* Audit trail */}
-        <ScrollReveal className="mt-24 md:mt-32 rounded-[2rem] bg-white border border-slate-200/80 shadow-[0_40px_90px_-40px_rgba(49,46,129,.35)] p-6 md:p-10">
+        <ScrollReveal className="mt-24 md:mt-32 rounded-[2rem] bg-white/95 border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-12px_rgba(30,58,138,0.1)] p-6 md:p-10">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-10">
             <div>
-              <p className="text-[.72rem] font-extrabold uppercase tracking-[.2em] text-indigo-600 mb-2 flex items-center gap-1.5">
+              <p className="text-[.72rem] font-extrabold uppercase tracking-[.2em] text-[#1E3A8A] mb-2 flex items-center gap-1.5">
                 <Clock size={12} /> Audit trail
               </p>
               <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
@@ -461,7 +446,7 @@ export default function HowItWorksSection() {
           </div>
 
           <div className="relative">
-            <div className="hidden lg:block absolute top-[7px] left-[8%] right-[8%] h-px bg-gradient-to-r from-indigo-200 via-sky-300 to-emerald-300" />
+            <div className="hidden lg:block absolute top-[7px] left-[8%] right-[8%] h-px bg-slate-200" />
             <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8">
               {AUDIT.map((a) => (
                 <li key={a.time} className="text-center">

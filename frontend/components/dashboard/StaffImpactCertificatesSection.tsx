@@ -34,19 +34,19 @@ const TIER_CARD_META: Record<
   BRONZE: {
     title: "Bronze Contributor",
     subtitle: "Entry Campus Support Milestone",
-    gradient: "from-amber-700 via-orange-600 to-amber-500",
+    gradient: "bg-[#FDF8EC] border-[#EBD8A7] text-[#8A6518] ring-1 ring-inset ring-white/90",
     pillCls: "bg-amber-50 text-amber-800 border-amber-200",
   },
   SILVER: {
     title: "Silver Contributor",
     subtitle: "Sustained Operations Impact",
-    gradient: "from-slate-600 via-slate-500 to-slate-400",
+    gradient: "bg-slate-100 border-slate-200 text-slate-700 ring-1 ring-inset ring-white/90",
     pillCls: "bg-slate-100 text-slate-700 border-slate-300",
   },
   GOLD: {
     title: "Gold Campus Leader",
     subtitle: "Executive Campus Excellence",
-    gradient: "from-amber-700 via-amber-500 to-yellow-400",
+    gradient: "bg-[#FDF8EC] border-[#D4AF37] text-[#8A6518] ring-1 ring-inset ring-white/90",
     pillCls: "bg-yellow-50 text-amber-800 border-yellow-300",
   },
 };
@@ -95,7 +95,7 @@ export default function StaffImpactCertificatesSection({
       {/* Header + Stats */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
             <Award size={13} />
             Volunteer Credentials &amp; Hours
           </span>
@@ -108,11 +108,11 @@ export default function StaffImpactCertificatesSection({
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <div className="px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-xs">
-            <span className="text-[10px] font-extrabold uppercase text-indigo-500 block">
+          <div className="px-4 py-2.5 rounded-2xl bg-[#FDF8EC] border border-[#EBD8A7] text-xs">
+            <span className="text-[10px] font-extrabold uppercase text-[#8A6518] block">
               Verified Hours
             </span>
-            <p className="text-lg font-extrabold text-indigo-900 tabular-nums">
+            <p className="text-lg font-extrabold text-[#1E3A8A] tabular-nums">
               {progressQuery.isLoading ? "–" : `${totalHours} hrs`}
             </p>
           </div>
@@ -131,15 +131,15 @@ export default function StaffImpactCertificatesSection({
       <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
         <div className="flex items-center justify-between text-xs font-extrabold">
           <span className="text-slate-700 inline-flex items-center gap-1.5">
-            <Clock size={14} className="text-indigo-500" />
+            <Clock size={14} className="text-[#1E3A8A]" />
             Service Hour Milestone Progress
           </span>
-          <span className="text-indigo-600 tabular-nums">{totalHours} / 50 hrs</span>
+          <span className="text-[#1E3A8A] tabular-nums">{totalHours} / 50 hrs</span>
         </div>
 
         <div className="h-3 rounded-full bg-slate-200 overflow-hidden relative">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-blue-500 to-amber-500 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#C8A24E] transition-all duration-500"
             style={{ width: `${overallPercent}%` }}
           />
         </div>
@@ -184,7 +184,7 @@ export default function StaffImpactCertificatesSection({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div
-                      className={`w-11 h-11 rounded-xl bg-gradient-to-br ${meta.gradient} text-white flex items-center justify-center shadow-md`}
+                      className={`w-11 h-11 rounded-xl border ${meta.gradient} flex items-center justify-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
                     >
                       <Award size={20} />
                     </div>

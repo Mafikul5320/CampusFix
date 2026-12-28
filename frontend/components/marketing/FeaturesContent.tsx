@@ -32,85 +32,85 @@ interface PlatformFeature {
 }
 
 const FEATURE_GROUPS: { key: FeatureGroup; label: string }[] = [
-  { key: "ALL",       label: "All Systems" },
-  { key: "REPORTING", label: "Intake & Reporting" },
+  { key: "ALL", label: "All Features" },
+  { key: "REPORTING", label: "Issue Intake" },
   { key: "WORKBENCH", label: "Staff Workbench" },
-  { key: "ADMIN",     label: "Admin & Dispatch" },
-  { key: "TRUST",     label: "Trust & Verification" },
+  { key: "ADMIN", label: "Admin & Volunteers" },
+  { key: "TRUST", label: "Chat & Verification" },
 ];
 
 const PLATFORM_FEATURES: PlatformFeature[] = [
   {
-    title: "Multi-Photo Problem Intake",
+    title: "AI Photo Intake",
     group: "REPORTING",
-    badge: "Cloudinary Powered",
-    desc: "Attach up to 5 Before-Repair images alongside exact Building, Floor, Room Number, Category, and Urgency tags.",
-    highlights: ["8 campus categories", "Instant preview & upload"],
+    badge: "Vision AI",
+    desc: "Snap a campus photo and let the assistant extract details, category, priority, and room location.",
+    highlights: ["Photo-to-ticket draft", "One-tap preset prompts"],
     icon: Camera,
-    gradient: "from-indigo-500 to-blue-500",
+    gradient: "bg-blue-50/85 border-blue-100/90 text-[#1E3A8A] ring-1 ring-inset ring-white/85",
   },
   {
-    title: "Sequential #NUB Ticket Codes",
+    title: "#NUB Ticket Tracking",
     group: "REPORTING",
-    badge: "Unique Identity",
-    desc: "Every submitted problem gets a permanent #NUB-XXXX code searchable across public previews and role dashboards.",
-    highlights: ["Search by room or code", "Live status badges"],
+    badge: "Live Status",
+    desc: "Every submitted issue gets a permanent #NUB code searchable across public and dashboard views.",
+    highlights: ["8 campus categories", "Real-time milestone timeline"],
     icon: Zap,
-    gradient: "from-sky-500 to-cyan-500",
+    gradient: "bg-[#FDF8EC] border-[#EBD8A7] text-[#8A6518] ring-1 ring-inset ring-white/90",
   },
   {
-    title: "Split Staff Workbench & Queue",
+    title: "Queue & Workbench",
     group: "WORKBENCH",
     badge: "Dual Workflow",
-    desc: "Dedicated /dashboard/assigned-queue for priority triage and /dashboard Workbench for step-by-step repair execution.",
-    highlights: ["Quick repair templates", "Reporter contact card"],
+    desc: "Separate urgency triage from step-by-step repair execution with quick templates and reporter details.",
+    highlights: ["Quick repair templates", "Reporter contact summary"],
     icon: Wrench,
-    gradient: "from-amber-400 to-orange-500",
+    gradient: "bg-amber-50/85 border-amber-200/80 text-amber-700 ring-1 ring-inset ring-white/85",
   },
   {
-    title: "After-Repair Photo Evidence",
+    title: "After-Repair Photo Proof",
     group: "WORKBENCH",
     badge: "Visual Proof",
-    desc: "Technicians upload resolution notes and After-Repair photos before moving any ticket into Awaiting Verification.",
-    highlights: ["Before vs After view", "Mandatory resolution note"],
+    desc: "Technicians upload resolution notes and proof photos before marking a ticket Awaiting Verification.",
+    highlights: ["Before vs after photos", "Required resolution note"],
     icon: ClipboardCheck,
-    gradient: "from-emerald-400 to-teal-500",
+    gradient: "bg-emerald-50/85 border-emerald-200/80 text-emerald-700 ring-1 ring-inset ring-white/85",
   },
   {
-    title: "Workload-Aware Admin Dispatch",
+    title: "Workload-Aware Dispatch",
     group: "ADMIN",
-    badge: "Smart Routing",
-    desc: "Admins view live active ticket counts per technician before assigning tasks and can escalate ticket priority anytime.",
-    highlights: ["Active load counter", "Priority override"],
+    badge: "Smart Assign",
+    desc: "Admins view active ticket counts per staff member before assigning tasks or updating priority.",
+    highlights: ["Active workload bars", "Priority adjustment"],
     icon: BarChart3,
-    gradient: "from-violet-500 to-indigo-600",
+    gradient: "bg-blue-50/85 border-blue-100/90 text-[#1E3A8A] ring-1 ring-inset ring-white/85",
   },
   {
-    title: "RBAC Governance & Lock",
+    title: "Volunteer QR Credentials",
     group: "ADMIN",
-    badge: "Server Enforced",
-    desc: "Strict role and designation controls ensure only Admins can promote technicians, assign roles, or deactivate accounts.",
-    highlights: ["Live DB role verification", "Protected SSR routes"],
+    badge: "LinkedIn Ready",
+    desc: "Review Campus Support Volunteer applications and award Bronze, Silver, and Gold QR-verified certificates.",
+    highlights: ["Credit hours by priority", "Public QR registry"],
     icon: Lock,
-    gradient: "from-rose-500 to-pink-500",
+    gradient: "bg-rose-50/85 border-rose-200/80 text-rose-600 ring-1 ring-inset ring-white/85",
   },
   {
-    title: "Live Ticket Chat Thread",
+    title: "Live Ticket Chat",
     group: "TRUST",
-    badge: "Real-Time Collaboration",
-    desc: "Keep every clarification, schedule update, and technician question attached directly inside the ticket modal.",
-    highlights: ["Role-scoped access", "Instant cache invalidation"],
+    badge: "Synced Thread",
+    desc: "Keep clarifications, room access notes, and technician updates attached directly inside each ticket.",
+    highlights: ["Reporter, staff & admin", "Synced discussion history"],
     icon: MessageSquare,
-    gradient: "from-cyan-500 to-blue-600",
+    gradient: "bg-slate-100/90 border-slate-200/90 text-slate-700 ring-1 ring-inset ring-white/85",
   },
   {
-    title: "Reporter Sign-Off & Rating",
+    title: "Reporter Sign-Off Loop",
     group: "TRUST",
-    badge: "Closed-Loop QA",
-    desc: "Reporters verify finished work with 1–5 star feedback or reject with a reason to automatically reopen the ticket.",
-    highlights: ["1–5 star service rating", "Instant reopen trigger"],
+    badge: "Verified QA",
+    desc: "Reporters approve completed fixes with 1–5 star ratings or reopen tickets for follow-up.",
+    highlights: ["1–5 star repair rating", "One-tap reopen flow"],
     icon: ShieldCheck,
-    gradient: "from-teal-500 to-emerald-600",
+    gradient: "bg-teal-50/85 border-teal-200/80 text-teal-700 ring-1 ring-inset ring-white/85",
   },
 ];
 
@@ -127,47 +127,47 @@ const LIFECYCLE_STAGES: LifecycleStage[] = [
   {
     code: "OPEN",
     label: "1. Open",
-    actor: "Student / Teacher",
+    actor: "Student / Faculty",
     pillCls: "bg-sky-50 text-sky-700 border-sky-200",
     detail:
-      "A student or teacher submits the campus issue with location metadata, priority, and Before-Repair photos.",
-    action: "Logged into immutable TicketHistory with #NUB code.",
+      "A student or faculty member reports the campus issue with location metadata, priority, and before-repair photos.",
+    action: "Logged into TicketHistory with a unique #NUB ticket code.",
   },
   {
     code: "ASSIGNED",
     label: "2. Assigned",
-    actor: "System Admin",
-    pillCls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    actor: "Administrator",
+    pillCls: "bg-blue-50 text-[#1E3A8A] border-blue-200/80",
     detail:
-      "An Admin reviews campus workload counts, adjusts priority if needed, and dispatches the ticket to an active Staff technician.",
+      "An administrator reviews active technician workloads, updates priority if needed, and assigns the ticket to staff.",
     action: "Appears immediately in the technician's Assigned Queue.",
   },
   {
     code: "IN_PROGRESS",
     label: "3. In Progress",
-    actor: "Maintenance Staff",
+    actor: "Maintenance / Volunteer",
     pillCls: "bg-amber-50 text-amber-700 border-amber-200",
     detail:
-      "The technician clicks Quick Start or Start Work in Staff Workbench to signal active on-site inspection and repair.",
+      "The technician selects Start Work in the Maintenance Workbench to indicate active on-site repair.",
     action: "Reporter sees live In Progress status and can chat with staff.",
   },
   {
     code: "RESOLVED",
-    label: "4. Resolved",
-    actor: "Maintenance Staff",
+    label: "4. Awaiting Verification",
+    actor: "Maintenance / Volunteer",
     pillCls: "bg-teal-50 text-teal-700 border-teal-200",
     detail:
-      "Technician writes a repair summary, attaches After-Repair evidence photos, and submits for reporter verification.",
-    action: "Reporter receives verify / reopen controls.",
+      "Technician adds a repair summary, attaches after-repair photos, and submits the fix for reporter review.",
+    action: "Reporter receives Yes, Verified and No, Reopen controls.",
   },
   {
     code: "CLOSED",
-    label: "5. Closed (or Reopened)",
+    label: "5. Closed",
     actor: "Original Reporter",
     pillCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
     detail:
-      "Reporter approves the fix and leaves a 1–5 star rating, or rejects with a clear reason to return the ticket as REOPENED.",
-    action: "Complete audit history preserved for analytics.",
+      "Reporter approves the fix with a 1–5 star rating, or reopens the ticket with a note explaining what remains unresolved.",
+    action: "Verified ticket closes and accredited volunteer credit hours are counted.",
   },
 ];
 
@@ -189,10 +189,10 @@ export default function FeaturesContent() {
       {/* Overlapping Interactive Feature Explorer */}
       <section className="relative z-20 -mt-24 px-4 md:px-8 max-w-7xl mx-auto">
         <ScrollReveal>
-          <div className="bg-white/95 rounded-[2rem] border border-slate-200/80 shadow-[0_40px_90px_-30px_rgba(15,23,42,.25)] p-6 md:p-10 backdrop-blur space-y-8">
+          <div className="bg-white/95 rounded-[2rem] border border-slate-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_50px_-24px_rgba(30,58,138,0.2)] p-6 md:p-10 backdrop-blur-xl space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                   <Layers size={13} />
                   System Architecture
                 </span>
@@ -211,8 +211,8 @@ export default function FeaturesContent() {
                       onClick={() => setActiveGroup(g.key)}
                       className={`px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                         active
-                          ? "btn-primary text-white border-transparent shadow-md"
-                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+                          ? "btn-primary text-white border-transparent shadow-xs"
+                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-blue-50/70 hover:text-[#1E3A8A]"
                       }`}
                     >
                       {g.label}
@@ -226,16 +226,16 @@ export default function FeaturesContent() {
               {visibleFeatures.map((feat) => (
                 <div
                   key={feat.title}
-                  className="feature-card rounded-2xl border border-slate-100 bg-gradient-to-b from-white to-slate-50 p-6 flex flex-col justify-between gap-5"
+                  className="feature-card rounded-2xl border border-slate-200/85 bg-white p-6 flex flex-col justify-between gap-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-5">
                       <div
-                        className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${feat.gradient} text-white flex items-center justify-center shadow-lg`}
+                        className={`w-12 h-12 rounded-2xl border ${feat.gradient} flex items-center justify-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
                       >
                         <feat.icon size={20} />
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-600 border border-indigo-100">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
                         {feat.badge}
                       </span>
                     </div>
@@ -272,13 +272,13 @@ export default function FeaturesContent() {
       {/* Interactive Ticket Lifecycle Visualizer */}
       <section className="py-20 md:py-24 px-4 md:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100 mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#1E3A8A] border border-blue-100 mb-3">
             <GitBranch size={13} />
             Interactive Lifecycle
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
             Follow a ticket from{" "}
-            <span className="text-gradient-dark">report to sign-off</span>
+            <span className="text-[#1E3A8A]">report to sign-off</span>
           </h2>
           <p className="text-slate-500 text-sm md:text-base mt-2">
             Click any stage below to inspect the owner, audit log event, and
@@ -298,8 +298,8 @@ export default function FeaturesContent() {
                     onClick={() => setActiveStageCode(stage.code)}
                     className={`px-4 py-2.5 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                       selected
-                        ? "btn-primary text-white border-transparent shadow-md"
-                        : "bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
+                        ? "btn-primary text-white border-transparent shadow-xs"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#1E3A8A]"
                     }`}
                   >
                     {stage.label}
@@ -337,18 +337,17 @@ export default function FeaturesContent() {
               </p>
             </div>
 
-            <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white p-5 space-y-3 relative overflow-hidden shadow-lg shadow-indigo-500/20">
-              <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-cyan-300/30 blur-2xl pointer-events-none" />
-              <div className="flex items-center gap-2 text-xs font-extrabold text-cyan-100 uppercase tracking-wider">
+            <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] border border-[#D4AF37]/40 text-white p-5 space-y-3 relative overflow-hidden shadow-[0_12px_28px_-12px_rgba(30,58,138,0.35)]">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#F3DC9B] uppercase tracking-wider">
                 <Sparkles size={13} />
                 System Side-Effect
               </div>
-              <p className="text-xs sm:text-sm text-indigo-50 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {activeStage.action}
               </p>
-              <div className="pt-2 border-t border-white/20 flex items-center gap-2 text-[11px] text-indigo-100 font-semibold">
-                <RotateCcw size={12} className="text-cyan-200" />
-                <span>Rejection at step 4 transitions safely to REOPENED</span>
+              <div className="pt-2 border-t border-white/15 flex items-center gap-2 text-[11px] text-slate-200 font-semibold">
+                <RotateCcw size={12} className="text-[#F3DC9B]" />
+                <span>Reopening at stage 4 returns the ticket to Reopened</span>
               </div>
             </div>
           </div>

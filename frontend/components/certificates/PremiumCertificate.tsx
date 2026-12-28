@@ -160,7 +160,7 @@ export default function PremiumCertificate({
 
   const verifyUrl = origin
     ? `${origin}/verify/${certificate.certificateCode}`
-    : `https://campusfix.app/verify/${certificate.certificateCode}`;
+    : `https://campusfix-portal.vercel.app/verify/${certificate.certificateCode}`;
 
   return (
     <div ref={containerRef} className="w-full flex justify-center overflow-hidden">

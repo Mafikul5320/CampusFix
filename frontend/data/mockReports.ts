@@ -157,7 +157,7 @@ export const mockTickets: MockTicket[] = [
     role: "Student · CSE",
     staff: "Masud",
     dept: "ICT",
-    sla: "SLA restarted · 19h left",
+    sla: "Reopened · 19h target",
     pct: 18,
     state: "ok",
     when: "Yesterday",

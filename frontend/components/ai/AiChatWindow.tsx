@@ -14,24 +14,31 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  Bot,
   Camera,
   Check,
   Compass,
+  FileText,
   ImagePlus,
   Loader2,
   MapPin,
   Send,
   Sparkles,
+  Tag,
   Ticket,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AiBotMascotSvg } from "@/components/ai/AiOrbLauncher";
 import TicketReadyCard, {
   AttachedPhotoItem,
 } from "@/components/ai/TicketReadyCard";
+import PresetIssueIcon from "@/components/ui/PresetIssueIcon";
 import { useTicketAssistantMutation } from "@/hooks/useAiAssistant";
 import { useUpdateProfileMutation } from "@/hooks/useAuth";
+import {
+  QUICK_ISSUE_PRESETS,
+  QuickIssuePreset,
+} from "@/lib/constants/issue-presets";
 import { IAiChatMessage, IAiTicketDraft } from "@/services/ai.client";
 import { IAuthUser } from "@/types/auth";
 import { ITicket } from "@/types/ticket";
@@ -78,12 +85,6 @@ const PUBLIC_QUICK_ACTIONS: readonly QuickActionChip[] = [
   },
 ];
 
-const QUICK_STARTER_PROMPTS = [
-  "Broken ceiling fan",
-  "Projector not working",
-  "Wi-Fi down in room",
-] as const;
-
 function createMessageId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -125,11 +126,11 @@ function getInitialAuthMessages(user?: IAuthUser | null): UiMessage[] {
 
   let content: string;
   if (building && floor) {
-    content = `Hi ${userName}! Using your profile defaults (${building} · ${floor}). Snap or drop a photo of the problem and just type the room number — or mention any other location in chat.`;
+    content = `Hi ${userName}! Using ${building} · ${floor} from your profile. Share a photo or describe the issue and type the room number.`;
   } else if (building || floor) {
-    content = `Hi ${userName}! Using ${building || floor} from your profile. Upload a photo or describe the issue with the remaining location details (you can change anything in chat anytime).`;
+    content = `Hi ${userName}! Using ${building || floor} from your profile. Share a photo or describe the issue with the remaining location details.`;
   } else {
-    content = `Hi ${userName}! Drop or upload a photo of any campus problem along with the building, floor & room — or tap Quick Set above so you only need the room number next time.`;
+    content = `Hi ${userName}! Share a photo or describe the issue along with the building, floor, and room—or tap Quick Set above.`;
   }
 
   return [
@@ -144,19 +145,19 @@ function getInitialAuthMessages(user?: IAuthUser | null): UiMessage[] {
 function isFullDraft(draft: Partial<IAiTicketDraft>): draft is IAiTicketDraft {
   return Boolean(
     draft.title?.trim() &&
-      draft.description?.trim() &&
-      draft.category &&
-      draft.priority &&
-      draft.building?.trim() &&
-      draft.floor?.trim() &&
-      draft.roomNumber?.trim()
+    draft.description?.trim() &&
+    draft.category &&
+    draft.priority &&
+    draft.building?.trim() &&
+    draft.floor?.trim() &&
+    draft.roomNumber?.trim()
   );
 }
 
 function getQuickActionIcon(id: QuickActionChip["id"]) {
-  if (id === "lifecycle") return <Compass size={14} className="text-cyan-600" />;
-  if (id === "certificates") return <Award size={14} className="text-amber-500" />;
-  return <Sparkles size={14} className="text-indigo-600" />;
+  if (id === "lifecycle") return <Compass size={14} className="text-[#1E3A8A]" />;
+  if (id === "certificates") return <Award size={14} className="text-[#8A6518]" />;
+  return <Sparkles size={14} className="text-[#1E3A8A]" />;
 }
 
 interface AiChatWindowProps {
@@ -200,6 +201,7 @@ export default function AiChatWindow({
   );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const trackedBlobUrlsRef = useRef<Set<string>>(new Set());
   const hasStartedChatRef = useRef(false);
@@ -351,11 +353,13 @@ export default function AiChatWindow({
 
   const sendMessageContent = async (
     explicitText?: string,
-    explicitImage?: AttachedPhotoItem | null
+    explicitImage?: AttachedPhotoItem | null,
+    draftOverride?: Partial<IAiTicketDraft>
   ) => {
     const trimmed = (explicitText ?? inputText).trim();
     const currentTurnImage =
       explicitImage !== undefined ? explicitImage : stagedImage;
+    const effectiveDraft = draftOverride ?? draft;
 
     if ((!trimmed && !currentTurnImage) || aiMutation.isPending) return;
 
@@ -398,7 +402,7 @@ export default function AiChatWindow({
         message: trimmed || undefined,
         image: currentTurnImage?.file,
         history: historyToSend,
-        currentDraft: draft,
+        currentDraft: effectiveDraft,
       });
 
       setDraft(response.draft);
@@ -429,6 +433,16 @@ export default function AiChatWindow({
 
   const handleSendAuthMessage = async () => {
     await sendMessageContent();
+  };
+
+  const handlePresetSelect = (preset: QuickIssuePreset) => {
+    const nextDraft: Partial<IAiTicketDraft> = {
+      ...draft,
+      category: preset.category,
+      priority: preset.priority,
+    };
+    setDraft(nextDraft);
+    void sendMessageContent(preset.chatPrompt, null, nextDraft);
   };
 
   const handleComposerKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -494,15 +508,14 @@ export default function AiChatWindow({
   // Mode A — Public / Unauthenticated Visitor Showcase
   if (!isAuthenticated) {
     return (
-      <div className="flex-1 flex flex-col min-h-0 bg-gradient-to-b from-slate-50 via-white to-slate-50/70">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#F7F9FC]">
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5">
           {/* Concierge Welcome Hero Card */}
-          <div className="relative rounded-2xl bg-gradient-to-br from-[#050816] via-[#0B122E] to-[#0F1B44] text-white p-3.5 overflow-hidden shadow-md border border-indigo-400/20">
-            <div className="ai-dot-grid absolute inset-0 opacity-35 pointer-events-none" />
-            <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none" />
+          <div className="relative rounded-2xl bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] text-white p-3.5 overflow-hidden shadow-[0_10px_24px_-12px_rgba(30,58,138,0.4)] border border-[#D4AF37]/40">
+            <div className="grid-pattern absolute inset-0 opacity-30 pointer-events-none" />
 
             <div className="relative space-y-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-cyan-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF8EC]/15 border border-[#D4AF37]/45 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#F3DC9B]">
                 <Sparkles size={10} />
                 AI Campus Concierge
               </span>
@@ -510,10 +523,10 @@ export default function AiChatWindow({
                 Snap a photo. Auto-fill and track your fix in seconds.
               </h4>
               <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {["Vision AI", "Instant Triage", "Live SLA"].map((pill) => (
+                {["Vision AI", "Quick Intake", "Live Tracking"].map((pill) => (
                   <span
                     key={pill}
-                    className="rounded-md bg-white/10 border border-white/10 px-2 py-0.5 text-[9.5px] font-semibold text-slate-200"
+                    className="rounded-md bg-white/12 border border-white/15 px-2 py-0.5 text-[9.5px] font-semibold text-slate-100"
                   >
                     {pill}
                   </span>
@@ -530,16 +543,16 @@ export default function AiChatWindow({
               <div
                 className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-gradient-to-br from-[#050816] to-[#111936] text-white rounded-br-sm shadow-sm"
-                    : "bg-white border border-slate-200/80 text-slate-700 rounded-bl-sm shadow-xs"
+                    ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-xs"
+                    : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                 }`}
               >
                 {msg.role === "assistant" && (
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="w-4 h-4 rounded-md bg-indigo-50 border border-indigo-200/70 flex items-center justify-center">
-                      <Sparkles size={9} className="text-indigo-600" />
+                    <span className="w-4 h-4 rounded-md bg-blue-50 border border-blue-200/80 flex items-center justify-center">
+                      <Bot size={10} className="text-[#1E3A8A]" />
                     </span>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                       CampusFix AI
                     </span>
                   </div>
@@ -560,7 +573,7 @@ export default function AiChatWindow({
                     <Link
                       href="/register"
                       onClick={onClose}
-                      className="text-center text-[11px] font-bold text-indigo-600 hover:text-indigo-700 py-0.5"
+                      className="text-center text-[11px] font-bold text-[#1E3A8A] hover:text-[#172554] py-0.5"
                     >
                       New student? Create Account
                     </Link>
@@ -583,7 +596,7 @@ export default function AiChatWindow({
                 key={chip.id}
                 type="button"
                 onClick={() => handlePublicChipClick(chip)}
-                className="group text-left text-xs font-bold text-slate-700 hover:text-indigo-700 bg-slate-50/90 hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300/80 rounded-xl px-3 py-2 transition-all flex items-center justify-between gap-2 cursor-pointer"
+                className="group text-left text-xs font-bold text-slate-700 hover:text-[#1E3A8A] bg-[#F7F9FC] hover:bg-blue-50/75 border border-slate-200/85 hover:border-blue-200 rounded-xl px-3 py-2 transition-all flex items-center justify-between gap-2 cursor-pointer"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <span className="w-6 h-6 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs">
@@ -593,7 +606,7 @@ export default function AiChatWindow({
                 </span>
                 <ArrowRight
                   size={13}
-                  className="text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0"
+                  className="text-slate-400 group-hover:text-[#1E3A8A] group-hover:translate-x-0.5 transition-all shrink-0"
                 />
               </button>
             ))}
@@ -603,28 +616,31 @@ export default function AiChatWindow({
     );
   }
 
-  // Mode B — Authenticated User Connected Telemetry Steps
+  // Mode B — Authenticated User Connected Progress Steps
   const progressSteps = [
-    { label: "Photo", done: attachedFiles.length > 0 },
+    { label: "Photo", icon: Camera, done: attachedFiles.length > 0 },
     {
       label: "Issue",
+      icon: FileText,
       done: Boolean(draft.title?.trim() && draft.description?.trim()),
     },
     {
-      label: "Type",
+      label: "Category",
+      icon: Tag,
       done: Boolean(
         isValidCampusIssue &&
-          draft.title?.trim() &&
-          draft.category &&
-          draft.priority
+        draft.title?.trim() &&
+        draft.category &&
+        draft.priority
       ),
     },
     {
-      label: "Room",
+      label: "Location",
+      icon: MapPin,
       done: Boolean(
         draft.building?.trim() &&
-          draft.floor?.trim() &&
-          draft.roomNumber?.trim()
+        draft.floor?.trim() &&
+        draft.roomNumber?.trim()
       ),
     },
   ];
@@ -638,18 +654,18 @@ export default function AiChatWindow({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="relative flex-1 flex flex-col min-h-0 bg-gradient-to-b from-slate-50 via-[#F8FAFC] to-white"
+      className="relative flex-1 flex flex-col min-h-0 bg-[#F7F9FC]"
     >
       {/* Drag-and-Drop Overlay */}
       {isDraggingFile && (
-        <div className="absolute inset-3 z-30 rounded-2xl bg-[#050816]/90 backdrop-blur-md border-2 border-dashed border-cyan-400 flex flex-col items-center justify-center text-center p-6 pointer-events-none animate-view">
-          <div className="w-12 h-12 rounded-2xl bg-cyan-400/15 border border-cyan-300/40 flex items-center justify-center text-cyan-300 mb-3">
+        <div className="absolute inset-3 z-30 rounded-2xl bg-[#1E3A8A]/92 backdrop-blur-md border-2 border-dashed border-[#D4AF37] flex flex-col items-center justify-center text-center p-6 pointer-events-none animate-view">
+          <div className="w-12 h-12 rounded-2xl bg-white/15 border border-[#D4AF37]/50 flex items-center justify-center text-[#F3DC9B] mb-3">
             <ImagePlus size={24} />
           </div>
           <p className="text-sm font-extrabold text-white">
             Drop Campus Issue Photo
           </p>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-xs text-slate-200 mt-1">
             Vision AI will inspect the problem and fill your ticket
           </p>
         </div>
@@ -661,45 +677,48 @@ export default function AiChatWindow({
         <div className="relative px-1">
           <div className="absolute left-5 right-5 top-3 h-[2px] bg-slate-200/80 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-400 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#C8A24E] transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
           <div className="relative grid grid-cols-4 gap-1">
-            {progressSteps.map((step, index) => (
-              <div key={step.label} className="flex flex-col items-center gap-1">
-                <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold border transition-all duration-300 ${
-                    step.done
-                      ? "bg-emerald-500 border-emerald-500 text-white shadow-[0_0_12px_rgba(16,185,129,0.45)]"
-                      : "bg-white border-slate-300 text-slate-400"
-                  }`}
-                >
-                  {step.done ? <Check size={11} /> : index + 1}
-                </span>
-                <span
-                  className={`text-[10px] font-bold tracking-tight ${
-                    step.done ? "text-emerald-700" : "text-slate-500"
-                  }`}
-                >
-                  {step.label}
-                </span>
-              </div>
-            ))}
+            {progressSteps.map((step) => {
+              const StepIcon = step.icon;
+              return (
+                <div key={step.label} className="flex flex-col items-center gap-1">
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold border transition-all duration-300 ${
+                      step.done
+                        ? "bg-emerald-600 border-emerald-600 text-white"
+                        : "bg-white border-slate-300 text-slate-500"
+                    }`}
+                  >
+                    {step.done ? <Check size={11} /> : <StepIcon size={11} strokeWidth={1.75} />}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold tracking-tight ${
+                      step.done ? "text-emerald-700" : "text-slate-500"
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         {/* Segmented Active / Profile Default Location Bar */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 text-[10.5px]">
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F7F9FC] border border-slate-200/80 text-[10.5px]">
             <div className="flex items-center gap-1.5 min-w-0">
-              <MapPin size={12} className="text-indigo-500 shrink-0" />
+              <MapPin size={12} className="text-[#1E3A8A] shrink-0" />
               <div className="flex items-center gap-1 min-w-0 truncate">
                 <span
                   className={`px-1.5 py-0.5 rounded-md font-bold truncate ${
                     draft.building?.trim()
-                      ? "bg-indigo-50 text-indigo-700 border border-indigo-200/70"
+                      ? "bg-blue-50 text-[#1E3A8A] border border-blue-200/75"
                       : "bg-white text-slate-400 border border-dashed border-slate-300"
                   }`}
                 >
@@ -708,7 +727,7 @@ export default function AiChatWindow({
                 <span
                   className={`px-1.5 py-0.5 rounded-md font-bold truncate ${
                     draft.floor?.trim()
-                      ? "bg-blue-50 text-blue-700 border border-blue-200/70"
+                      ? "bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]"
                       : "bg-white text-slate-400 border border-dashed border-slate-300"
                   }`}
                 >
@@ -726,7 +745,7 @@ export default function AiChatWindow({
               <button
                 type="button"
                 onClick={() => setShowQuickLocation((prev) => !prev)}
-                className="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[10px] font-extrabold text-indigo-700 border border-indigo-200/70 transition cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[10px] font-extrabold text-[#1E3A8A] border border-blue-200/75 transition cursor-pointer"
               >
                 {showQuickLocation
                   ? "Cancel"
@@ -739,7 +758,7 @@ export default function AiChatWindow({
                 <Link
                   href="/dashboard?tab=profile"
                   onClick={onClose}
-                  className="text-[10px] font-bold text-slate-500 hover:text-indigo-700"
+                  className="text-[10px] font-bold text-slate-500 hover:text-[#1E3A8A]"
                 >
                   Profile
                 </Link>
@@ -748,14 +767,14 @@ export default function AiChatWindow({
           </div>
 
           {showQuickLocation && (
-            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200/80 animate-view">
+            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#EFF6FF]/75 border border-blue-200/80 animate-view">
               <input
                 type="text"
                 value={quickBuilding}
                 onChange={(e) => setQuickBuilding(e.target.value)}
                 placeholder="Building (e.g. AB-1)"
                 disabled={updateProfileMutation.isPending}
-                className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-[#1E3A8A]"
               />
               <input
                 type="text"
@@ -763,7 +782,7 @@ export default function AiChatWindow({
                 onChange={(e) => setQuickFloor(e.target.value)}
                 placeholder="Floor (e.g. 3rd)"
                 disabled={updateProfileMutation.isPending}
-                className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-[#1E3A8A]"
               />
               <button
                 type="button"
@@ -788,23 +807,23 @@ export default function AiChatWindow({
             <div
               className={`max-w-[87%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${
                 msg.role === "user"
-                  ? "bg-gradient-to-br from-[#050816] via-[#0B122B] to-[#131E46] text-white rounded-br-sm shadow-[0_10px_26px_-12px_rgba(5,8,22,0.7)] border border-indigo-400/20"
-                  : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_6px_20px_-14px_rgba(15,23,42,0.22)]"
+                  ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-[0_6px_18px_-8px_rgba(30,58,138,0.45)]"
+                  : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
               }`}
             >
               {msg.role === "assistant" && (
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-4 h-4 rounded-md bg-slate-900 flex items-center justify-center border border-indigo-400/40">
-                    <AiBotMascotSvg idPrefix={`msg-${msg.id}`} size={11} />
+                  <span className="w-4 h-4 rounded-md bg-blue-50 border border-blue-200/80 flex items-center justify-center">
+                    <Bot size={10} className="text-[#1E3A8A]" />
                   </span>
-                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-indigo-600">
+                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                     CampusFix AI
                   </span>
                 </div>
               )}
 
               {msg.imagePreviewUrl && (
-                <div className="relative w-48 h-32 rounded-xl overflow-hidden mb-2 border border-white/15 bg-slate-900 shadow-inner">
+                <div className="relative w-48 h-32 rounded-xl overflow-hidden mb-2 border border-white/20 bg-slate-900 shadow-inner">
                   <Image
                     src={msg.imagePreviewUrl}
                     alt="Uploaded campus problem"
@@ -812,7 +831,7 @@ export default function AiChatWindow({
                     unoptimized
                     className="object-cover"
                   />
-                  <span className="absolute top-1.5 left-1.5 rounded-md bg-black/60 backdrop-blur-md px-1.5 py-0.5 text-[9px] font-bold text-cyan-200 border border-white/15">
+                  <span className="absolute top-1.5 left-1.5 rounded-md bg-[#172554]/80 backdrop-blur-md px-1.5 py-0.5 text-[9px] font-bold text-[#F3DC9B] border border-white/15">
                     Issue Photo
                   </span>
                 </div>
@@ -844,18 +863,40 @@ export default function AiChatWindow({
           </div>
         ))}
 
+        {/* 1-Tap Quick Issue Presets below welcome message when chat is fresh */}
+        {showStarterChips && (
+          <div className="space-y-1.5 pt-0.5">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
+              Quick Issue Presets
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_ISSUE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handlePresetSelect(preset)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-blue-50/75 border border-slate-200 hover:border-blue-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:text-[#1E3A8A] shadow-2xs transition cursor-pointer"
+                >
+                  <PresetIssueIcon iconKey={preset.iconKey} size={12} className="text-[#1E3A8A]" />
+                  <span>{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Neural Vision Scanning Indicator */}
         {aiMutation.isPending && (
           <div className="flex justify-start animate-view">
-            <div className="bg-white border border-indigo-200/80 text-slate-700 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs shadow-sm flex items-center gap-2.5">
+            <div className="bg-white border border-blue-200/80 text-slate-700 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs shadow-xs flex items-center gap-2.5">
               <div className="flex items-center gap-0.5 h-4 px-1">
-                <span className="w-1 h-3 rounded-full bg-indigo-500 ai-wave-bar" />
+                <span className="w-1 h-3 rounded-full bg-[#1E40AF] ai-wave-bar" />
                 <span
-                  className="w-1 h-4 rounded-full bg-blue-500 ai-wave-bar"
+                  className="w-1 h-4 rounded-full bg-[#1E3A8A] ai-wave-bar"
                   style={{ animationDelay: "160ms" }}
                 />
                 <span
-                  className="w-1 h-3 rounded-full bg-cyan-400 ai-wave-bar"
+                  className="w-1 h-3 rounded-full bg-[#C8A24E] ai-wave-bar"
                   style={{ animationDelay: "320ms" }}
                 />
               </div>
@@ -880,25 +921,10 @@ export default function AiChatWindow({
 
       {/* Bottom Floating Glass Composer Dock */}
       <div className="p-3 bg-white/95 backdrop-blur-md border-t border-slate-200/80 space-y-2 shrink-0">
-        {showStarterChips && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {QUICK_STARTER_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => void sendMessageContent(prompt, null)}
-                className="whitespace-nowrap rounded-full bg-slate-100/90 hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-200 px-2.5 py-1 text-[10.5px] font-bold text-slate-600 hover:text-indigo-700 transition cursor-pointer shrink-0"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        )}
-
         {stagedImage && (
-          <div className="flex items-center justify-between gap-2.5 bg-[#050816] text-white border border-indigo-400/30 rounded-2xl px-2.5 py-2 shadow-md animate-view">
+          <div className="flex items-center justify-between gap-2.5 bg-[#EFF6FF] text-slate-900 border border-blue-200/80 rounded-2xl px-2.5 py-2 shadow-xs animate-view">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-white/20 shrink-0">
+              <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-blue-200 shrink-0">
                 <Image
                   src={stagedImage.previewUrl}
                   alt="Selected photo"
@@ -909,14 +935,14 @@ export default function AiChatWindow({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-cyan-300">
+                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
                     Vision Ready
                   </span>
-                  <span className="text-[9.5px] text-slate-400">
+                  <span className="text-[9.5px] text-slate-500">
                     · {formatFileSizeKb(stagedImage.file.size)}
                   </span>
                 </div>
-                <p className="text-[11px] font-semibold text-slate-100 truncate">
+                <p className="text-[11px] font-semibold text-slate-800 truncate">
                   {stagedImage.file.name}
                 </p>
               </div>
@@ -925,14 +951,14 @@ export default function AiChatWindow({
               type="button"
               onClick={handleRemoveStagedImage}
               aria-label="Remove staged photo"
-              className="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500/30 text-slate-300 hover:text-white border border-white/15 flex items-center justify-center cursor-pointer shrink-0 transition"
+              className="w-6 h-6 rounded-full bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 flex items-center justify-center cursor-pointer shrink-0 transition"
             >
               <X size={12} />
             </button>
           </div>
         )}
 
-        <div className="rounded-2xl border border-slate-200/90 bg-slate-50/85 focus-within:bg-white focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 p-1.5 flex items-center gap-1.5 transition-all">
+        <div className="rounded-2xl border border-slate-200/90 bg-[#F7F9FC] focus-within:bg-white focus-within:border-[#1E3A8A] focus-within:ring-4 focus-within:ring-blue-900/10 p-1.5 flex items-center gap-1.5 transition-all">
           <input
             ref={fileInputRef}
             type="file"
@@ -941,18 +967,39 @@ export default function AiChatWindow({
             disabled={aiMutation.isPending}
             className="sr-only"
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleImageSelected}
+            disabled={aiMutation.isPending}
+            className="sr-only"
+          />
+
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            disabled={aiMutation.isPending}
+            title="Take photo with camera"
+            aria-label="Take photo with camera"
+            className="h-9 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-[#1E3A8A] inline-flex items-center gap-1 text-[11px] font-extrabold transition shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <Camera size={14} />
+            <span>Take Photo</span>
+          </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={aiMutation.isPending}
-            title="Attach campus problem photo (or drag & drop / paste)"
-            aria-label="Attach campus problem photo"
-            className="relative w-9 h-9 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-200 text-slate-600 hover:text-indigo-600 flex items-center justify-center transition shrink-0 cursor-pointer disabled:opacity-50 shadow-2xs"
+            title="Choose photo from gallery (or drag & drop / paste)"
+            aria-label="Choose photo from gallery"
+            className="relative w-9 h-9 rounded-xl bg-white hover:bg-blue-50 border border-slate-200/80 hover:border-blue-200 text-slate-600 hover:text-[#1E3A8A] flex items-center justify-center transition shrink-0 cursor-pointer disabled:opacity-50 shadow-2xs"
           >
-            <Camera size={16} />
+            <ImagePlus size={16} />
             {attachedFiles.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-indigo-600 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white">
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1E3A8A] text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white">
                 {attachedFiles.length}
               </span>
             )}

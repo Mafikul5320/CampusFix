@@ -1,18 +1,26 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   AlertCircle,
   Camera,
+  ImagePlus,
   Loader2,
   Plus,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
 import { useUploadImagesMutation } from "@/hooks/useAdmin";
 import { useSessionQuery } from "@/hooks/useAuth";
 import { useCreateTicketMutation } from "@/hooks/useTickets";
+import MotionModal from "@/components/ui/motion/MotionModal";
+import PresetIssueIcon from "@/components/ui/PresetIssueIcon";
+import {
+  QUICK_ISSUE_PRESETS,
+  QuickIssuePreset,
+} from "@/lib/constants/issue-presets";
 import { extractZodFieldErrors } from "@/lib/validations/auth.schema";
 import {
   CreateTicketFormValues,
@@ -50,6 +58,11 @@ export default function ReportProblemModal({
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [files, setFiles] = useState<PreviewFile[]>([]);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
+
+  const buildingInputRef = useRef<HTMLInputElement>(null);
+  const roomInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const uploadMutation = useUploadImagesMutation();
   const createMutation = useCreateTicketMutation();
@@ -70,8 +83,6 @@ export default function ReportProblemModal({
       files.forEach((f) => URL.revokeObjectURL(f.previewUrl));
     };
   }, [files]);
-
-  if (!isOpen) return null;
 
   const updateField = <K extends keyof CreateTicketFormValues>(
     field: K,
@@ -108,6 +119,7 @@ export default function ReportProblemModal({
     files.forEach((f) => URL.revokeObjectURL(f.previewUrl));
     setFiles([]);
     setFieldErrors({});
+    setActivePresetId(null);
     setFormData({
       title: "",
       description: "",
@@ -118,6 +130,30 @@ export default function ReportProblemModal({
       roomNumber: "",
     });
     onClose();
+  };
+
+  const applyPreset = (preset: QuickIssuePreset) => {
+    setActivePresetId(preset.id);
+    setFormData((prev) => ({
+      ...prev,
+      title: preset.suggestedTitle,
+      category: preset.category,
+      priority: preset.priority,
+    }));
+    setFieldErrors((prev) => ({
+      ...prev,
+      title: undefined,
+      category: undefined,
+      priority: undefined,
+    }));
+
+    window.setTimeout(() => {
+      if (formData.building.trim() && formData.floor.trim()) {
+        roomInputRef.current?.focus();
+      } else {
+        buildingInputRef.current?.focus();
+      }
+    }, 0);
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -153,18 +189,18 @@ export default function ReportProblemModal({
   const activeError = uploadMutation.error?.message || createMutation.error?.message;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full overflow-hidden shadow-2xl animate-view max-h-[92vh] flex flex-col">
+    <MotionModal isOpen={isOpen} onClose={resetAndClose} maxWidthClass="max-w-2xl">
+      <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-ink text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-gradient-to-r from-[#1E40AF] via-[#1E3A8A] to-[#172554] border-b border-[#D4AF37]/35 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl btn-primary flex items-center justify-center">
-              <Plus size={18} />
+            <span className="w-9 h-9 rounded-xl bg-white/12 border border-[#D4AF37]/45 text-[#F3DC9B] flex items-center justify-center">
+              <Plus size={18} strokeWidth={1.75} />
             </span>
             <div>
-              <h3 className="text-sm font-extrabold">Report a Campus Problem</h3>
-              <p className="text-[11px] text-slate-300">
-                Submit location, priority, and photos to start tracking
+              <h3 className="text-sm font-extrabold">Report a Campus Issue</h3>
+              <p className="text-[11px] text-slate-200">
+                Add location, priority, and photos to create a trackable ticket
               </p>
             </div>
           </div>
@@ -191,6 +227,40 @@ export default function ReportProblemModal({
             </div>
           )}
 
+          {/* Quick Issue Presets */}
+          <div className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-slate-700">
+                <Sparkles size={12} className="text-[#8A6518]" />
+                Quick Issue Presets
+              </span>
+              <span className="text-[10px] font-semibold text-slate-400">
+                1-tap auto-fill
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_ISSUE_PRESETS.map((preset) => {
+                const isSelected = activePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => applyPreset(preset)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer disabled:opacity-50 ${
+                      isSelected
+                        ? "bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs"
+                        : "bg-white hover:bg-blue-50/70 text-slate-700 hover:text-[#1E3A8A] border-slate-200 hover:border-blue-200"
+                    }`}
+                  >
+                    <PresetIssueIcon iconKey={preset.iconKey} size={13} />
+                    <span>{preset.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div>
             <label className="font-extrabold text-slate-700 block mb-1.5">
               Issue Title *
@@ -201,7 +271,7 @@ export default function ReportProblemModal({
               value={formData.title}
               onChange={(e) => updateField("title", e.target.value)}
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
             />
             {fieldErrors.title && (
               <p className="text-rose-500 font-semibold mt-1">{fieldErrors.title}</p>
@@ -222,7 +292,7 @@ export default function ReportProblemModal({
                   )
                 }
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
               >
                 {TICKET_CATEGORIES.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -245,7 +315,7 @@ export default function ReportProblemModal({
                   )
                 }
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
               >
                 {TICKET_PRIORITIES.map((prio) => (
                   <option key={prio.value} value={prio.value}>
@@ -262,12 +332,13 @@ export default function ReportProblemModal({
                 Building *
               </label>
               <input
+                ref={buildingInputRef}
                 type="text"
-                placeholder="Academic Building A"
+                placeholder="e.g., Academic Building A"
                 value={formData.building}
                 onChange={(e) => updateField("building", e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
               />
               {fieldErrors.building && (
                 <p className="text-rose-500 font-semibold mt-1">{fieldErrors.building}</p>
@@ -280,11 +351,11 @@ export default function ReportProblemModal({
               </label>
               <input
                 type="text"
-                placeholder="3rd Floor"
+                placeholder="e.g., 3rd Floor"
                 value={formData.floor}
                 onChange={(e) => updateField("floor", e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
               />
               {fieldErrors.floor && (
                 <p className="text-rose-500 font-semibold mt-1">{fieldErrors.floor}</p>
@@ -296,12 +367,13 @@ export default function ReportProblemModal({
                 Room Number *
               </label>
               <input
+                ref={roomInputRef}
                 type="text"
-                placeholder="Room 304"
+                placeholder="e.g., Room 304"
                 value={formData.roomNumber}
                 onChange={(e) => updateField("roomNumber", e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
               />
               {fieldErrors.roomNumber && (
                 <p className="text-rose-500 font-semibold mt-1">
@@ -321,7 +393,7 @@ export default function ReportProblemModal({
               value={formData.description}
               onChange={(e) => updateField("description", e.target.value)}
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
             />
             {fieldErrors.description && (
               <p className="text-rose-500 font-semibold mt-1">
@@ -335,23 +407,45 @@ export default function ReportProblemModal({
             <label className="font-extrabold text-slate-700 block mb-1.5">
               Problem Photos (Optional · Up to 5)
             </label>
-            <label className="block border-2 border-dashed border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 rounded-2xl p-4 text-center cursor-pointer transition">
-              <Camera size={20} className="mx-auto text-indigo-500 mb-1" />
-              <p className="text-xs font-extrabold text-indigo-700">
-                Click to attach problem images (JPG, PNG, WEBP)
+            <div className="border-2 border-dashed border-slate-300 bg-[#F7F9FC] rounded-2xl p-4 text-center space-y-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 text-[#1E3A8A] text-xs font-extrabold cursor-pointer transition shadow-2xs">
+                  <ImagePlus size={15} />
+                  <span>Choose Gallery</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFilesSelected}
+                    disabled={isSubmitting || files.length >= 5}
+                    className="sr-only"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  disabled={isSubmitting || files.length >= 5}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-primary text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  <Camera size={15} />
+                  <span>Take Photo</span>
+                </button>
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFilesSelected}
+                  disabled={isSubmitting || files.length >= 5}
+                  className="sr-only"
+                />
+              </div>
+
+              <p className="text-[11px] text-slate-500">
+                JPG, PNG, WEBP · Max 5MB per file · {files.length}/5 selected
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Max 5MB per file · {files.length}/5 selected
-              </p>
-              <input
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleFilesSelected}
-                disabled={isSubmitting || files.length >= 5}
-                className="sr-only"
-              />
-            </label>
+            </div>
 
             {files.length > 0 && (
               <div className="grid grid-cols-5 gap-2.5 mt-3">
@@ -407,6 +501,6 @@ export default function ReportProblemModal({
           </div>
         </form>
       </div>
-    </div>
+    </MotionModal>
   );
 }

@@ -25,7 +25,7 @@ const TIER_LINKEDIN_LABEL: Record<CertificateTier, string> = {
   GOLD: "Gold Campus Leader",
 };
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 function useClientOrigin(): string {
   return useSyncExternalStore(
@@ -142,9 +142,9 @@ export default function CertificateActions({
         className="px-4 sm:px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold inline-flex items-center gap-2 shadow-xs transition cursor-pointer disabled:opacity-60"
       >
         {exportingType === "pdf" ? (
-          <Loader2 size={14} className="animate-spin text-indigo-600" />
+          <Loader2 size={14} className="animate-spin text-[#1E3A8A]" />
         ) : (
-          <FileText size={14} className="text-indigo-600" />
+          <FileText size={14} className="text-[#1E3A8A]" />
         )}
         <span>Download PDF (A4)</span>
       </button>
@@ -165,7 +165,7 @@ export default function CertificateActions({
       <button
         type="button"
         onClick={handleCopyLink}
-        className="px-4 sm:px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 border border-slate-200 text-slate-700 hover:text-indigo-600 text-xs font-extrabold inline-flex items-center gap-2 transition cursor-pointer"
+        className="btn-secondary px-4 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer"
       >
         {copied ? (
           <>

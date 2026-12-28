@@ -48,21 +48,19 @@ export default function VerifyCertificateContent({
 
   return (
     <>
-      {/* Dark Ink Hero Backdrop */}
-      <section className="relative isolate overflow-hidden bg-ink pt-32 pb-28 md:pt-36 md:pb-32">
-        <div className="pointer-events-none absolute -top-24 right-0 h-[26rem] w-[26rem] rounded-full bg-indigo-500/30 blur-[120px] -z-10" />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[22rem] w-[22rem] rounded-full bg-emerald-500/20 blur-[120px] -z-10" />
-        <div className="grid-pattern absolute inset-0 -z-10 opacity-65" />
+      {/* Royal Sapphire Hero Backdrop */}
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#172554] pt-32 pb-28 md:pt-36 md:pb-32">
+        <div className="grid-pattern absolute inset-0 -z-10 opacity-35" />
 
         <div className="max-w-5xl mx-auto px-5 md:px-8 text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-extrabold uppercase tracking-wider text-[#F3DC9B]">
             <ShieldCheck size={14} />
             <span>CampusFix Public Credential Registry</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
             Official Credential{" "}
-            <span className="text-gradient">Verification</span>
+            <span className="text-[#F3DC9B]">Verification</span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
@@ -86,7 +84,7 @@ export default function VerifyCertificateContent({
                 value={lookupInput}
                 onChange={(e) => setLookupInput(e.target.value)}
                 placeholder="CERT-CF-2026-1001"
-                className="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 py-2.5 text-sm font-mono font-bold outline-none focus:bg-white/15 focus:border-cyan-400"
+                className="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 py-2.5 text-sm font-mono font-bold outline-none focus:bg-white/15 focus:border-[#D4AF37]"
               />
             </div>
             <button
@@ -134,17 +132,17 @@ export default function VerifyCertificateContent({
         ) : (
           <>
             {/* Emerald Verified Trust Header */}
-            <div className="bg-white rounded-[2rem] border border-emerald-200/90 shadow-[0_30px_80px_-30px_rgba(16,185,129,0.28)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="bg-white rounded-[2rem] border border-emerald-200/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-12px_rgba(30,58,138,0.1)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30">
-                  <ShieldCheck size={28} />
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-700 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                  <ShieldCheck size={26} strokeWidth={1.75} />
                 </div>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                       Verified Official Credential
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
                       {certificate.certificateCode}
                     </span>
                   </div>
@@ -173,7 +171,7 @@ export default function VerifyCertificateContent({
 
                 <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold uppercase text-slate-400 flex items-center gap-1">
-                    <Clock size={11} className="text-indigo-500" />
+                    <Clock size={11} className="text-[#1E3A8A]" />
                     Hours
                   </span>
                   <p className="font-extrabold text-slate-900 mt-1">
