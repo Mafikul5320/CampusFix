@@ -19,6 +19,7 @@ const EXCLUDED_QUERY_KEYS = new Set([
     "sortOrder",
     "fields",
     "include",
+    "scope",
 ]);
 
 const RANGE_OPERATORS = new Set([
@@ -78,8 +79,7 @@ export class QueryBuilder<
                 this.buildNestedCondition(field, stringFilter),
             );
 
-            (this.query.where as PrismaWhereConditions).OR = searchConditions;
-            (this.countQuery.where as PrismaWhereConditions).OR = searchConditions;
+            this.where({ OR: searchConditions } as TWhereInput);
         }
 
         return this;
@@ -220,16 +220,37 @@ export class QueryBuilder<
 
     where(condition: TWhereInput): this {
         const cond = condition as Record<string, unknown>;
-        this.query.where = this.deepMerge(
+        this.query.where = this.mergeWhereConditions(
             this.query.where as Record<string, unknown>,
             cond,
         );
-        this.countQuery.where = this.deepMerge(
+        this.countQuery.where = this.mergeWhereConditions(
             this.countQuery.where as Record<string, unknown>,
             cond,
         );
 
         return this;
+    }
+
+    private mergeWhereConditions(
+        target: Record<string, unknown>,
+        source: Record<string, unknown>,
+    ): Record<string, unknown> {
+        if (target.OR && source.OR) {
+            const existingAnd = Array.isArray(target.AND)
+                ? [...(target.AND as unknown[])]
+                : target.AND
+                  ? [target.AND]
+                  : [];
+            const { OR: _sourceOr, ...restSource } = source;
+            const merged = this.deepMerge(target, restSource);
+            return {
+                ...merged,
+                AND: [...existingAnd, { OR: source.OR }],
+            };
+        }
+
+        return this.deepMerge(target, source);
     }
 
     async execute(): Promise<IQueryResult<T>> {

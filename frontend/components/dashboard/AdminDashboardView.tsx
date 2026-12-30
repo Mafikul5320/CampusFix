@@ -47,6 +47,7 @@ export default function AdminDashboardView({
   const [selectedTicketId, setSelectedTicketId] = useState<string>("");
   const [selectedStaffId, setSelectedStaffId] = useState<string>("");
   const [overridePriority, setOverridePriority] = useState<TicketPriority | "">("");
+  const [customCreditHours, setCustomCreditHours] = useState<string>("");
 
   const analyticsQuery = useAdminAnalyticsQuery(activeTab === "overview");
   const ticketsQuery = useTicketsQuery({
@@ -84,13 +85,31 @@ export default function AdminDashboardView({
 
   const handleAssignSubmit = () => {
     if (!dispatchTicket || !effectiveStaffId) return;
-    assignMutation.mutate({
-      id: dispatchTicket.id,
-      payload: {
-        staffId: effectiveStaffId,
-        ...(overridePriority ? { priority: overridePriority } : {}),
+    const trimmedHours = customCreditHours.trim();
+    const parsedHours = trimmedHours ? Number(trimmedHours) : undefined;
+    const validHours =
+      parsedHours !== undefined &&
+      Number.isFinite(parsedHours) &&
+      parsedHours >= 0.5 &&
+      parsedHours <= 500
+        ? parsedHours
+        : undefined;
+
+    assignMutation.mutate(
+      {
+        id: dispatchTicket.id,
+        payload: {
+          staffId: effectiveStaffId,
+          ...(overridePriority ? { priority: overridePriority } : {}),
+          ...(validHours !== undefined ? { creditHours: validHours } : {}),
+        },
       },
-    });
+      {
+        onSuccess: () => {
+          setCustomCreditHours("");
+        },
+      }
+    );
   };
 
   return (
@@ -279,6 +298,23 @@ export default function AdminDashboardView({
                       ))}
                     </select>
                   </div>
+
+                  <div>
+                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                      Volunteer Credit Hours (Optional)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.5"
+                      max="500"
+                      value={customCreditHours}
+                      onChange={(e) => setCustomCreditHours(e.target.value)}
+                      disabled={assignMutation.isPending}
+                      placeholder={`Keep current (${dispatchTicket.creditHours ?? 1}h)`}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
+                    />
+                  </div>
                 </div>
 
                 {/* Staff Workload Bars */}
@@ -436,9 +472,16 @@ export default function AdminDashboardView({
                           className="hover:bg-slate-50/90 transition cursor-pointer"
                         >
                           <td className="py-3.5 px-5">
-                            <span className="font-extrabold text-[#1E3A8A] block">
-                              #{t.ticketCode}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-extrabold text-[#1E3A8A]">
+                                #{t.ticketCode}
+                              </span>
+                              {typeof t.creditHours === "number" && (
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
+                                  {t.creditHours}h
+                                </span>
+                              )}
+                            </div>
                             <p className="font-extrabold text-slate-900 truncate max-w-[180px]">
                               {t.title}
                             </p>

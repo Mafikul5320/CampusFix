@@ -42,6 +42,8 @@ interface StaffAssignedQueueViewProps {
   onOpenInWorkbench: (ticketId: string) => void;
 }
 
+type QueueScope = "assigned" | "reported";
+
 type QueueStatusFilter =
   | "ALL"
   | "ASSIGNED"
@@ -52,11 +54,11 @@ type QueueStatusFilter =
 type SortMode = "URGENT_FIRST" | "NEWEST_FIRST" | "OLDEST_FIRST";
 
 const QUEUE_TABS: { key: QueueStatusFilter; label: string; dot: string }[] = [
-  { key: "ALL",         label: "All Assigned",          dot: "bg-[#1E3A8A]" },
-  { key: "ASSIGNED",    label: "Pending Start",         dot: "bg-blue-600" },
-  { key: "IN_PROGRESS", label: "In Progress",           dot: "bg-amber-500" },
-  { key: "RESOLVED",    label: "Awaiting Verification", dot: "bg-teal-500" },
-  { key: "CLOSED",      label: "Closed",                dot: "bg-emerald-500" },
+  { key: "ALL", label: "All Assigned", dot: "bg-[#1E3A8A]" },
+  { key: "ASSIGNED", label: "Pending Start", dot: "bg-blue-600" },
+  { key: "IN_PROGRESS", label: "In Progress", dot: "bg-amber-500" },
+  { key: "RESOLVED", label: "Awaiting Verification", dot: "bg-teal-500" },
+  { key: "CLOSED", label: "Closed", dot: "bg-emerald-500" },
 ];
 
 const PRIORITY_RANK: Record<TicketPriority, number> = {
@@ -117,6 +119,7 @@ export default function StaffAssignedQueueView({
   onSelectTicket,
   onOpenInWorkbench,
 }: StaffAssignedQueueViewProps) {
+  const [queueScope, setQueueScope] = useState<QueueScope>("assigned");
   const [statusFilter, setStatusFilter] = useState<QueueStatusFilter>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<TicketCategory | "">("");
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | "">("");
@@ -125,6 +128,7 @@ export default function StaffAssignedQueueView({
 
   const { data, isLoading, isError, error } = useTicketsQuery({
     search: debouncedSearch,
+    scope: queueScope,
     limit: 100,
   });
   const updateStatusMutation = useUpdateStatusMutation();
@@ -177,12 +181,14 @@ export default function StaffAssignedQueueView({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-extrabold text-slate-900">
-                Your Assigned Queue
+                {queueScope === "assigned"
+                  ? "Your Assigned Queue"
+                  : "My Reported Issues"}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-[#1E3A8A] border border-blue-100">
                 {user.department || "Maintenance"}
               </span>
-              {urgentActiveCount > 0 && (
+              {queueScope === "assigned" && urgentActiveCount > 0 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -198,13 +204,41 @@ export default function StaffAssignedQueueView({
               )}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Triage assigned campus jobs by urgency, start pending tickets directly, or hand off to your Workbench
+              {queueScope === "assigned"
+                ? "Triage assigned campus jobs by urgency, start pending tickets directly, or hand off to your Workbench"
+                : "Track and verify campus issues that you reported directly"}
             </p>
           </div>
 
-          <span className="text-xs font-extrabold text-slate-500 tabular-nums shrink-0">
-            Showing {filteredTickets.length} of {allTickets.length}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => setQueueScope("assigned")}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
+                  queueScope === "assigned"
+                    ? "bg-white text-[#1E3A8A] shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Assigned to Me
+              </button>
+              <button
+                type="button"
+                onClick={() => setQueueScope("reported")}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
+                  queueScope === "reported"
+                    ? "bg-white text-[#1E3A8A] shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                My Reported Issues
+              </button>
+            </div>
+            <span className="text-xs font-extrabold text-slate-500 tabular-nums">
+              Showing {filteredTickets.length} of {allTickets.length}
+            </span>
+          </div>
         </div>
 
         {/* Status Filter Chips */}
@@ -217,11 +251,10 @@ export default function StaffAssignedQueueView({
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ${
-                  active
-                    ? "btn-primary text-white border-transparent shadow-sm"
-                    : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-[#1E3A8A]"
-                }`}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ${active
+                  ? "btn-primary text-white border-transparent shadow-sm"
+                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-[#1E3A8A]"
+                  }`}
               >
                 <span
                   className={`w-2 h-2 rounded-full ${active ? "bg-white" : tab.dot
@@ -326,12 +359,16 @@ export default function StaffAssignedQueueView({
             </div>
             <p className="text-sm font-extrabold text-slate-900">
               {allTickets.length === 0
-                ? "Your assigned queue is empty"
+                ? queueScope === "assigned"
+                  ? "Your assigned queue is empty"
+                  : "No reported issues yet"
                 : "No tickets match the current queue filters"}
             </p>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               {allTickets.length === 0
-                ? "When an administrator dispatches a campus maintenance ticket to you, it will appear here."
+                ? queueScope === "assigned"
+                  ? "When an administrator dispatches a campus maintenance ticket to you, it will appear here."
+                  : "Issues you report via Profile or AI Quick Report will appear here so you can track and verify fixes."
                 : "Try switching status tabs or clearing category and priority filters."}
             </p>
             {hasFilters && (
@@ -400,6 +437,12 @@ export default function StaffAssignedQueueView({
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">
                           {CATEGORY_LABEL[t.category]}
                         </span>
+                        {queueScope === "assigned" &&
+                          typeof t.creditHours === "number" && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]">
+                              +{t.creditHours}h Credit
+                            </span>
+                          )}
                         {t.rating && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
                             <Star size={10} className="fill-amber-500 text-amber-500" />
@@ -459,7 +502,7 @@ export default function StaffAssignedQueueView({
 
                   {/* Direct Queue Action Buttons */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {t.status === "ASSIGNED" && (
+                    {queueScope === "assigned" && t.status === "ASSIGNED" && (
                       <button
                         type="button"
                         disabled={updateStatusMutation.isPending}
@@ -481,17 +524,21 @@ export default function StaffAssignedQueueView({
                       className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#1E3A8A] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <MessageSquare size={13} />
-                      Chat
+                      {queueScope === "reported" && t.status === "RESOLVED"
+                        ? "Verify Fix"
+                        : "Chat"}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenInWorkbench(t.id)}
-                      className="btn-primary px-3.5 py-2 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                    >
-                      <Wrench size={12} />
-                      Open Workbench
-                    </button>
+                    {queueScope === "assigned" && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenInWorkbench(t.id)}
+                        className="btn-primary px-3.5 py-2 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      >
+                        <Wrench size={12} />
+                        Open Workbench
+                      </button>
+                    )}
                   </div>
                 </div>
               );

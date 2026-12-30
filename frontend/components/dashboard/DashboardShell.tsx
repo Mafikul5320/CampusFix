@@ -75,7 +75,7 @@ export default function DashboardShell({
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(
-    autoOpenReportModal && user.role !== "STAFF"
+    autoOpenReportModal
   );
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
 
@@ -85,18 +85,16 @@ export default function DashboardShell({
   const queryTab = searchParams.get("tab");
   const workbenchTicketParam = searchParams.get("ticket");
 
-  useEffect(() => {
-    if (
-      queryTab === "overview" ||
-      queryTab === "tickets" ||
-      queryTab === "certificates" ||
-      queryTab === "users" ||
-      queryTab === "chat" ||
-      queryTab === "profile"
-    ) {
-      setActiveTab(queryTab);
-    }
-  }, [queryTab]);
+  const validQueryTab: DashboardTab | null =
+    queryTab === "overview" ||
+    queryTab === "tickets" ||
+    queryTab === "volunteers" ||
+    queryTab === "certificates" ||
+    queryTab === "users" ||
+    queryTab === "chat" ||
+    queryTab === "profile"
+      ? queryTab
+      : null;
 
   const effectiveTab: DashboardTab =
     activeUser.role === "STAFF"
@@ -110,7 +108,7 @@ export default function DashboardShell({
               pathname === "/dashboard/tickets"
               ? "tickets"
               : "overview"
-      : activeTab;
+      : (validQueryTab ?? activeTab);
 
   const handleSelectTab = (tab: DashboardTab) => {
     if (activeUser.role === "STAFF") {
@@ -372,6 +370,7 @@ export default function DashboardShell({
       <TicketDetailModal
         ticketId={selectedTicketId}
         currentUserId={activeUser.id}
+        currentUserRole={activeUser.role}
         onClose={() => setSelectedTicketId(null)}
       />
     </div>

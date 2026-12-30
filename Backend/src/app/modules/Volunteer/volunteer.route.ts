@@ -9,14 +9,14 @@ const router = express.Router();
 
 router.post(
   "/apply",
-  middleware(Role.USER),
+  middleware(Role.USER, Role.STAFF),
   validateRequest(VolunteerValidation.applyVolunteerSchema),
   VolunteerControllers.applyForStaff
 );
 
 router.get(
   "/my-application",
-  middleware(Role.USER, Role.STAFF),
+  middleware(Role.USER, Role.STAFF, Role.ADMIN),
   VolunteerControllers.getMyApplication
 );
 

@@ -64,6 +64,8 @@ export default function StaffImpactCertificatesSection({
   const progress = progressQuery.data;
   const totalHours = progress?.totalHours ?? 0;
   const ticketsResolved = progress?.ticketsResolved ?? 0;
+  const pendingHours = progress?.pendingHours ?? 0;
+  const pendingTicketsCount = progress?.pendingTicketsCount ?? 0;
   const overallPercent = Math.min(100, Math.round((totalHours / 50) * 100));
 
   const openPreview = (cert: ICertificate) => {
@@ -156,10 +158,33 @@ export default function StaffImpactCertificatesSection({
             Gold · 50h
           </span>
         </div>
+
+        {pendingHours > 0 && (
+          <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2">
+            <b>{pendingHours} hrs</b> ({pendingTicketsCount}{" "}
+            {pendingTicketsCount === 1 ? "ticket" : "tickets"}) awaiting
+            reporter verification — hours unlock as soon as the reporter approves
+            and closes the ticket.
+          </p>
+        )}
       </div>
 
-      {/* 3 Tier Cards */}
-      {progressQuery.isLoading ? (
+      {/* Error State or 3 Tier Cards */}
+      {progressQuery.isError ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-rose-700">
+            {progressQuery.error?.message ||
+              "Unable to load verified certificate progress."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void progressQuery.refetch()}
+            className="px-3.5 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold hover:bg-rose-100 transition cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      ) : progressQuery.isLoading ? (
         <div className="grid md:grid-cols-3 gap-4 animate-pulse">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-44 rounded-2xl bg-slate-100" />

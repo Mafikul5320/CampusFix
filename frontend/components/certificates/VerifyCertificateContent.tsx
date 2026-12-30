@@ -17,7 +17,7 @@ import PremiumCertificate from "@/components/certificates/PremiumCertificate";
 import { useVerifyCertificateQuery } from "@/hooks/useCertificates";
 
 interface VerifyCertificateContentProps {
-  certificateCode: string;
+  certificateCode?: string;
 }
 
 function formatDate(iso: string): string {
@@ -29,10 +29,12 @@ function formatDate(iso: string): string {
 }
 
 export default function VerifyCertificateContent({
-  certificateCode,
+  certificateCode = "",
 }: VerifyCertificateContentProps) {
   const router = useRouter();
-  const decodedCode = decodeURIComponent(certificateCode).trim().toUpperCase();
+  const decodedCode = certificateCode
+    ? decodeURIComponent(certificateCode).trim().toUpperCase()
+    : "";
   const [lookupInput, setLookupInput] = useState(decodedCode);
   const certificateRef = useRef<HTMLDivElement>(null);
 
@@ -41,7 +43,7 @@ export default function VerifyCertificateContent({
 
   const handleLookup = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const cleaned = lookupInput.trim().toUpperCase();
+    const cleaned = lookupInput.trim().replace(/^#/, "").toUpperCase();
     if (!cleaned) return;
     router.push(`/verify/${encodeURIComponent(cleaned)}`);
   };
@@ -99,7 +101,60 @@ export default function VerifyCertificateContent({
 
       {/* Overlapping Verification Result Area */}
       <section className="relative z-20 -mt-16 px-4 md:px-8 max-w-6xl mx-auto pb-20 space-y-6">
-        {verifyQuery.isLoading ? (
+        {!decodedCode ? (
+          <div className="dash-card p-8 sm:p-12 text-center space-y-6">
+            <div className="w-16 h-16 rounded-2xl bg-[#FDF8EC] border border-[#EBD8A7] text-[#8A6518] flex items-center justify-center mx-auto shadow-xs">
+              <Award size={28} strokeWidth={1.75} />
+            </div>
+            <div className="space-y-2 max-w-xl mx-auto">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Enter a Credential ID to Verify
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                Paste a certificate ID such as{" "}
+                <span className="font-mono font-bold text-[#1E3A8A]">
+                  CERT-CF-2026-1001
+                </span>{" "}
+                above, or scan the QR code printed on any CampusFix volunteer
+                certificate to confirm authentic service hours.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto pt-2 text-left">
+              {[
+                {
+                  tier: "Bronze Tier",
+                  hours: "10+ Verified Hours",
+                  badge: "bg-amber-50 text-amber-800 border-amber-200",
+                },
+                {
+                  tier: "Silver Tier",
+                  hours: "25+ Verified Hours",
+                  badge: "bg-slate-100 text-slate-700 border-slate-200",
+                },
+                {
+                  tier: "Gold Tier",
+                  hours: "50+ Verified Hours",
+                  badge: "bg-[#FDF8EC] text-[#8A6518] border-[#EBD8A7]",
+                },
+              ].map((item) => (
+                <div
+                  key={item.tier}
+                  className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-1.5"
+                >
+                  <span
+                    className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${item.badge}`}
+                  >
+                    {item.tier}
+                  </span>
+                  <p className="text-xs font-extrabold text-slate-900">
+                    {item.hours}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : verifyQuery.isLoading ? (
           <div className="dash-card p-10 space-y-4 animate-pulse">
             <div className="h-10 w-72 rounded-xl bg-slate-100" />
             <div className="h-[460px] rounded-2xl bg-slate-100" />

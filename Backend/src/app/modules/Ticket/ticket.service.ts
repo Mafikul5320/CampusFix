@@ -12,6 +12,7 @@ import {
   IAssignTicketPayload,
   ICreateTicketPayload,
   IListTicketsQuery,
+  IUpdateCreditHoursPayload,
   IUpdateTicketStatusPayload,
   IVerifyTicketPayload,
 } from "./ticket.validation";
@@ -258,7 +259,16 @@ const getTickets = async (query: IListTicketsQuery, user: IJwtPayload) => {
   if (user.role === Role.USER) {
     roleFilter.reporterId = user.userId;
   } else if (user.role === Role.STAFF) {
-    roleFilter.assignedStaffId = user.userId;
+    if (query.scope === "reported") {
+      roleFilter.reporterId = user.userId;
+    } else if (query.scope === "all") {
+      roleFilter.OR = [
+        { assignedStaffId: user.userId },
+        { reporterId: user.userId },
+      ];
+    } else {
+      roleFilter.assignedStaffId = user.userId;
+    }
   }
 
   return executeTicketListQuery(query, roleFilter, safeUserSelect);
@@ -316,6 +326,15 @@ const assignTicket = async (
     throw new AppError(status.BAD_REQUEST, "Invalid or inactive staff member");
   }
 
+  const nextCreditHours =
+    payload.creditHours !== undefined
+      ? payload.creditHours
+      : payload.priority &&
+          payload.priority !== ticket.priority &&
+          ticket.creditHours === getCreditHoursByPriority(ticket.priority)
+        ? getCreditHoursByPriority(payload.priority)
+        : undefined;
+
   return prisma.$transaction(async (tx) => {
     const updatedTicket = await tx.ticket.update({
       where: { id: ticketId },
@@ -323,10 +342,8 @@ const assignTicket = async (
         assignedStaffId: staff.id,
         assignedAt: new Date(),
         status: TicketStatus.ASSIGNED,
-        ...(payload.priority && {
-          priority: payload.priority,
-          creditHours: getCreditHoursByPriority(payload.priority),
-        }),
+        ...(payload.priority && { priority: payload.priority }),
+        ...(nextCreditHours !== undefined && { creditHours: nextCreditHours }),
       },
       include: {
         reporter: { select: safeUserSelect },
@@ -471,6 +488,44 @@ const verifyTicket = async (
   });
 };
 
+const updateTicketCreditHours = async (
+  ticketId: string,
+  payload: IUpdateCreditHoursPayload,
+  adminId: string
+) => {
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  if (!ticket) {
+    throw new AppError(status.NOT_FOUND, "Ticket not found");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const updatedTicket = await tx.ticket.update({
+      where: { id: ticketId },
+      data: {
+        creditHours: payload.creditHours,
+      },
+      include: {
+        reporter: { select: safeUserSelect },
+        assignedStaff: { select: safeUserSelect },
+      },
+    });
+
+    await tx.ticketHistory.create({
+      data: {
+        ticketId,
+        changedById: adminId,
+        oldStatus: ticket.status,
+        newStatus: ticket.status,
+        note:
+          payload.note ||
+          `Credit hours updated from ${ticket.creditHours}h to ${payload.creditHours}h`,
+      },
+    });
+
+    return updatedTicket;
+  });
+};
+
 export const TicketServices = {
   createTicket,
   getPublicTickets,
@@ -481,4 +536,5 @@ export const TicketServices = {
   assignTicket,
   updateTicketStatus,
   verifyTicket,
+  updateTicketCreditHours,
 };

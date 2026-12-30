@@ -12,8 +12,15 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/features", label: "Features" },
+  { href: "/verify", label: "Verify Certificate" },
   { href: "/contact", label: "Contact" },
 ];
+
+function isNavLinkActive(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 interface NavbarProps {
   variant?: "transparent" | "light";
@@ -83,17 +90,16 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
 
         {/* Desktop nav */}
         <div
-          className={`hidden md:flex items-center gap-2 text-sm font-semibold ${
-            isLight ? "text-slate-600" : "text-white/85"
-          }`}
+          className={`hidden md:flex items-center gap-2 text-sm font-semibold ${isLight ? "text-slate-600" : "text-white/85"
+            }`}
         >
           {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = isNavLinkActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative px-3.5 py-2 rounded-full transition-colors ${
+                className={`relative px-3.5 py-2 rounded-full whitespace-nowrap transition-colors ${
                   isLight
                     ? isActive
                       ? "text-[#1E3A8A] font-bold"
@@ -111,11 +117,10 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 380, damping: 32 }
                     }
-                    className={`absolute inset-0 rounded-full -z-10 ${
-                      isLight
-                        ? "bg-[#EFF6FF] border border-blue-200/70"
-                        : "bg-white/15 border border-white/25 backdrop-blur-md"
-                    }`}
+                    className={`absolute inset-0 rounded-full -z-10 ${isLight
+                      ? "bg-[#EFF6FF] border border-blue-200/70"
+                      : "bg-white/15 border border-white/25 backdrop-blur-md"
+                      }`}
                   />
                 )}
                 {link.label}
@@ -128,19 +133,17 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
         <div className="hidden md:flex items-center gap-3">
           {isLoading ? (
             <div
-              className={`h-10 w-44 rounded-full animate-pulse ${
-                isLight ? "bg-slate-200/70" : "bg-white/15"
-              }`}
+              className={`h-10 w-44 rounded-full animate-pulse ${isLight ? "bg-slate-200/70" : "bg-white/15"
+                }`}
               aria-hidden="true"
             />
           ) : user ? (
             <>
               <div
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${
-                  isLight
-                    ? "bg-slate-100/90 text-slate-700 border border-slate-200"
-                    : "glass text-white/95"
-                }`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${isLight
+                  ? "bg-slate-100/90 text-slate-700 border border-slate-200"
+                  : "glass text-white/95"
+                  }`}
               >
                 <span className="w-6 h-6 rounded-full bg-[#1E3A8A] text-white text-[10px] font-extrabold flex items-center justify-center ring-1 ring-[#D4AF37]/50">
                   {getInitials(user.name)}
@@ -161,11 +164,10 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
                 aria-label="Sign out"
-                className={`px-4 py-2.5 text-sm font-bold rounded-full inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 ${
-                  isLight
-                    ? "bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
-                    : "glass text-white hover:bg-rose-500/20 hover:text-rose-100"
-                }`}
+                className={`px-4 py-2.5 text-sm font-bold rounded-full inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 ${isLight
+                  ? "bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                  : "glass text-white hover:bg-rose-500/20 hover:text-rose-100"
+                  }`}
               >
                 <LogOut size={14} />
                 <span>{logoutMutation.isPending ? "..." : "Logout"}</span>
@@ -218,22 +220,27 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                 : "glass rounded-2xl p-5 flex flex-col gap-4 text-white font-semibold"
             }
           >
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className={
-                  isLight
-                    ? pathname === link.href
-                      ? "text-[#1E3A8A] font-bold"
-                      : "hover:text-[#1E3A8A] transition"
-                    : ""
-                }
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = isNavLinkActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMenu}
+                  className={
+                    isLight
+                      ? isActive
+                        ? "text-[#1E3A8A] font-bold"
+                        : "hover:text-[#1E3A8A] transition"
+                      : isActive
+                        ? "text-[#F3DC9B] font-bold"
+                        : ""
+                  }
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
             {!isLoading && user ? (
               <div className="space-y-3 pt-2 border-t border-slate-200/30">
@@ -259,11 +266,10 @@ export default function Navbar({ variant = "transparent" }: NavbarProps) {
                     type="button"
                     onClick={handleLogout}
                     disabled={logoutMutation.isPending}
-                    className={`flex-1 text-center py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                      isLight
-                        ? "bg-rose-50 text-rose-600 border border-rose-200"
-                        : "glass text-rose-100"
-                    }`}
+                    className={`flex-1 text-center py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer ${isLight
+                      ? "bg-rose-50 text-rose-600 border border-rose-200"
+                      : "glass text-rose-100"
+                      }`}
                   >
                     <LogOut size={14} />
                     Logout

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import Image from "next/image";
 import {
   Briefcase,
@@ -54,6 +54,32 @@ export default function ProfileView({
   onOpenReportModal,
   onViewTickets,
 }: ProfileViewProps) {
+  const formResetKey = [
+    user.id,
+    user.name,
+    user.universityId ?? "",
+    user.department ?? "",
+    user.designation ?? "",
+    user.building ?? "",
+    user.floor ?? "",
+    user.phone ?? "",
+  ].join("|");
+
+  return (
+    <ProfileViewContent
+      key={formResetKey}
+      user={user}
+      onOpenReportModal={onOpenReportModal}
+      onViewTickets={onViewTickets}
+    />
+  );
+}
+
+function ProfileViewContent({
+  user,
+  onOpenReportModal,
+  onViewTickets,
+}: ProfileViewProps) {
   const [formData, setFormData] = useState<UpdateProfileFormValues>({
     name: user.name,
     universityId: user.universityId ?? "",
@@ -65,29 +91,12 @@ export default function ProfileView({
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  useEffect(() => {
-    setFormData({
-      name: user.name,
-      universityId: user.universityId ?? "",
-      department: user.department ?? "",
-      designation: user.designation ?? "Student",
-      building: user.building ?? "",
-      floor: user.floor ?? "",
-      phone: user.phone ?? "",
-    });
-  }, [
-    user.name,
-    user.universityId,
-    user.department,
-    user.designation,
-    user.building,
-    user.floor,
-    user.phone,
-  ]);
-
   const updateProfileMutation = useUpdateProfileMutation();
   const uploadMutation = useUploadImagesMutation();
-  const ticketsQuery = useTicketsQuery({ limit: 100 });
+  const ticketsQuery = useTicketsQuery({
+    scope: user.role === "STAFF" ? "all" : undefined,
+    limit: 100,
+  });
 
   const tickets = ticketsQuery.data?.tickets ?? [];
   const activeCount = tickets.filter(

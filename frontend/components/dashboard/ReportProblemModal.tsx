@@ -56,6 +56,8 @@ export default function ReportProblemModal({
     floor: sessionUser?.floor ?? "",
     roomNumber: "",
   });
+  const [buildingTouched, setBuildingTouched] = useState(false);
+  const [floorTouched, setFloorTouched] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [files, setFiles] = useState<PreviewFile[]>([]);
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
@@ -69,14 +71,12 @@ export default function ReportProblemModal({
 
   const isSubmitting = uploadMutation.isPending || createMutation.isPending;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setFormData((prev) => ({
-      ...prev,
-      building: prev.building || sessionUser?.building || "",
-      floor: prev.floor || sessionUser?.floor || "",
-    }));
-  }, [isOpen, sessionUser?.building, sessionUser?.floor]);
+  const effectiveBuilding = buildingTouched
+    ? formData.building
+    : formData.building || sessionUser?.building || "";
+  const effectiveFloor = floorTouched
+    ? formData.floor
+    : formData.floor || sessionUser?.floor || "";
 
   useEffect(() => {
     return () => {
@@ -88,6 +88,8 @@ export default function ReportProblemModal({
     field: K,
     value: CreateTicketFormValues[K]
   ) => {
+    if (field === "building") setBuildingTouched(true);
+    if (field === "floor") setFloorTouched(true);
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -120,6 +122,8 @@ export default function ReportProblemModal({
     setFiles([]);
     setFieldErrors({});
     setActivePresetId(null);
+    setBuildingTouched(false);
+    setFloorTouched(false);
     setFormData({
       title: "",
       description: "",
@@ -148,7 +152,7 @@ export default function ReportProblemModal({
     }));
 
     window.setTimeout(() => {
-      if (formData.building.trim() && formData.floor.trim()) {
+      if (effectiveBuilding.trim() && effectiveFloor.trim()) {
         roomInputRef.current?.focus();
       } else {
         buildingInputRef.current?.focus();
@@ -159,7 +163,11 @@ export default function ReportProblemModal({
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const parsed = createTicketSchema.safeParse(formData);
+    const parsed = createTicketSchema.safeParse({
+      ...formData,
+      building: effectiveBuilding,
+      floor: effectiveFloor,
+    });
     if (!parsed.success) {
       setFieldErrors(extractZodFieldErrors(parsed.error));
       return;
@@ -247,11 +255,10 @@ export default function ReportProblemModal({
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => applyPreset(preset)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer disabled:opacity-50 ${
-                      isSelected
-                        ? "bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs"
-                        : "bg-white hover:bg-blue-50/70 text-slate-700 hover:text-[#1E3A8A] border-slate-200 hover:border-blue-200"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer disabled:opacity-50 ${isSelected
+                      ? "bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs"
+                      : "bg-white hover:bg-blue-50/70 text-slate-700 hover:text-[#1E3A8A] border-slate-200 hover:border-blue-200"
+                      }`}
                   >
                     <PresetIssueIcon iconKey={preset.iconKey} size={13} />
                     <span>{preset.label}</span>
@@ -335,7 +342,7 @@ export default function ReportProblemModal({
                 ref={buildingInputRef}
                 type="text"
                 placeholder="e.g., Academic Building A"
-                value={formData.building}
+                value={effectiveBuilding}
                 onChange={(e) => updateField("building", e.target.value)}
                 disabled={isSubmitting}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"
@@ -352,7 +359,7 @@ export default function ReportProblemModal({
               <input
                 type="text"
                 placeholder="e.g., 3rd Floor"
-                value={formData.floor}
+                value={effectiveFloor}
                 onChange={(e) => updateField("floor", e.target.value)}
                 disabled={isSubmitting}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10"

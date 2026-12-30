@@ -56,6 +56,7 @@ export interface ITicket {
   category: TicketCategory;
   priority: TicketPriority;
   status: TicketStatus;
+  creditHours?: number;
   building: string;
   floor: string;
   roomNumber: string;
@@ -162,6 +163,7 @@ export interface ITicketsQueryParams {
   status?: TicketStatus | "";
   priority?: TicketPriority | "";
   category?: TicketCategory | "";
+  scope?: "assigned" | "reported" | "all";
   search?: string;
   page?: number;
   limit?: number;
@@ -183,6 +185,12 @@ export interface ICreateTicketPayload {
 export interface IAssignTicketPayload {
   staffId: string;
   priority?: TicketPriority;
+  creditHours?: number;
+  note?: string;
+}
+
+export interface IUpdateCreditHoursPayload {
+  creditHours: number;
   note?: string;
 }
 

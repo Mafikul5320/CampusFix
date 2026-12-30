@@ -111,12 +111,18 @@ export default function TopHeader({
     user.role === "ADMIN"
   );
 
-  const tickets = ticketsData?.tickets ?? [];
+  const tickets = useMemo(
+    () => ticketsData?.tickets ?? [],
+    [ticketsData?.tickets]
+  );
 
   useEffect(() => {
-    setNowMs(Date.now());
+    const initTimer = window.setTimeout(() => setNowMs(Date.now()), 0);
     const interval = window.setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -487,11 +493,10 @@ export default function TopHeader({
               setIsNotifOpen((prev) => !prev);
               setIsSearchOpen(false);
             }}
-            className={`w-10 h-10 rounded-full transition-colors relative flex items-center justify-center cursor-pointer ${
-              isNotifOpen
-                ? "bg-[#EFF6FF] text-[#1E3A8A] border border-blue-200/80"
-                : "bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-[#1E3A8A]"
-            }`}
+            className={`w-10 h-10 rounded-full transition-colors relative flex items-center justify-center cursor-pointer ${isNotifOpen
+              ? "bg-[#EFF6FF] text-[#1E3A8A] border border-blue-200/80"
+              : "bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-[#1E3A8A]"
+              }`}
           >
             <Bell size={18} />
             {unreadCount > 0 && (
@@ -548,9 +553,8 @@ export default function TopHeader({
                         <button
                           type="button"
                           onClick={() => handleNotificationClick(item)}
-                          className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer ${
-                            isUnread ? "bg-blue-50/35" : ""
-                          }`}
+                          className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer ${isUnread ? "bg-blue-50/35" : ""
+                            }`}
                         >
                           <div
                             className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${NOTIF_TONE_CLASS[item.tone]

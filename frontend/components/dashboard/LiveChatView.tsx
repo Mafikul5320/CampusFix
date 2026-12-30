@@ -51,6 +51,7 @@ export default function LiveChatView({
 
   const ticketsQuery = useTicketsQuery({
     search: debouncedSearch,
+    scope: currentUser.role === "STAFF" ? "all" : undefined,
     limit: 50,
   });
 
@@ -154,11 +155,10 @@ export default function LiveChatView({
                       setSelectedId(t.id);
                       setMsgError("");
                     }}
-                    className={`w-full text-left px-5 py-3.5 transition cursor-pointer ${
-                      isSelected
-                        ? "bg-[#EFF6FF] border-l-4 border-l-[#1E3A8A]"
-                        : "hover:bg-slate-50"
-                    }`}
+                    className={`w-full text-left px-5 py-3.5 transition cursor-pointer ${isSelected
+                      ? "bg-[#EFF6FF] border-l-4 border-l-[#1E3A8A]"
+                      : "hover:bg-slate-50"
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-[11px] font-extrabold text-[#1E3A8A]">

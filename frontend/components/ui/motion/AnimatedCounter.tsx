@@ -44,13 +44,7 @@ export default function AnimatedCounter({
   });
 
   useEffect(() => {
-    if (!isNumeric) {
-      setDisplayText(String(value));
-      return;
-    }
-
-    if (prefersReduced) {
-      setDisplayText(formatNumber(target, decimals));
+    if (!isNumeric || prefersReduced) {
       return;
     }
 
@@ -67,16 +61,20 @@ export default function AnimatedCounter({
       cancelAnimationFrame(frameId);
       unsubscribe();
     };
-  }, [isNumeric, value, target, decimals, prefersReduced, motionValue, spring]);
+  }, [isNumeric, target, decimals, prefersReduced, motionValue, spring]);
 
   if (!isNumeric) {
     return <span className={`tabular-nums ${className}`}>{String(value)}</span>;
   }
 
+  const renderedText = prefersReduced
+    ? formatNumber(target, decimals)
+    : displayText;
+
   return (
     <span className={`tabular-nums ${className}`}>
       {prefix}
-      {displayText}
+      {renderedText}
       {suffix}
     </span>
   );

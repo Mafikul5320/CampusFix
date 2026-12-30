@@ -15,6 +15,7 @@ import {
   ITicketDetail,
   ITicketsQueryParams,
   ITicketsResponse,
+  IUpdateCreditHoursPayload,
   IUpdateTicketStatusPayload,
   IVerifyTicketPayload,
 } from "@/types/ticket";
@@ -160,6 +161,33 @@ export function useVerifyTicketMutation() {
     },
     onError: (err) => {
       toast.error(err.message || "Failed to process verification");
+    },
+  });
+}
+
+export function useUpdateCreditHoursMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    ITicket,
+    Error,
+    { id: string; payload: IUpdateCreditHoursPayload }
+  >({
+    mutationFn: ({ id, payload }) =>
+      ticketClientService.updateCreditHours(id, payload),
+    onSuccess: (ticket) => {
+      queryClient.invalidateQueries({ queryKey: TICKETS_QUERY_KEY });
+      queryClient.invalidateQueries({
+        queryKey: [...TICKET_DETAIL_QUERY_KEY, ticket.id],
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      toast.success(
+        `Updated #${ticket.ticketCode} credit hours to ${ticket.creditHours ?? ticket.priority}h`
+      );
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to update credit hours");
     },
   });
 }

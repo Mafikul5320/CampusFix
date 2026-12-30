@@ -171,6 +171,22 @@ export default function AiChatWindow({
   resetSignal,
   onClose,
 }: AiChatWindowProps) {
+  return (
+    <AiChatSession
+      key={`${resetSignal}-${user?.id ?? "guest"}-${user?.name ?? ""}`}
+      user={user}
+      onClose={onClose}
+    />
+  );
+}
+
+function AiChatSession({
+  user,
+  onClose,
+}: {
+  user: IAuthUser | null | undefined;
+  onClose: () => void;
+}) {
   const isAuthenticated = Boolean(user);
 
   // Mode A state (Public Visitor)
@@ -186,6 +202,7 @@ export default function AiChatWindow({
   const [draft, setDraft] = useState<Partial<IAiTicketDraft>>(() =>
     getProfileLocationDraft(user)
   );
+  const [hasStartedChat, setHasStartedChat] = useState(false);
   const [isValidCampusIssue, setIsValidCampusIssue] = useState(true);
   const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<AttachedPhotoItem[]>([]);
@@ -204,15 +221,20 @@ export default function AiChatWindow({
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const trackedBlobUrlsRef = useRef<Set<string>>(new Set());
-  const hasStartedChatRef = useRef(false);
 
   const aiMutation = useTicketAssistantMutation();
   const updateProfileMutation = useUpdateProfileMutation();
 
-  const revokeAllTrackedUrls = () => {
-    trackedBlobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    trackedBlobUrlsRef.current.clear();
-  };
+  const effectiveIdleDraft = hasStartedChat
+    ? draft
+    : { ...draft, ...getProfileLocationDraft(user) };
+
+  const visibleAuthMessages =
+    !hasStartedChat &&
+    authMessages.length === 1 &&
+    authMessages[0]?.id === "auth-welcome"
+      ? getInitialAuthMessages(user)
+      : authMessages;
 
   // Clean up blob object URLs on unmount
   useEffect(() => {
@@ -223,44 +245,12 @@ export default function AiChatWindow({
     };
   }, []);
 
-  // Reset conversation cleanly when Reset button is clicked or auth identity changes
-  useEffect(() => {
-    revokeAllTrackedUrls();
-    hasStartedChatRef.current = false;
-    setPublicMessages(getInitialPublicMessages());
-    setAuthMessages(getInitialAuthMessages(user));
-    setTurnHistoryStartIdx(1);
-    setDraft(getProfileLocationDraft(user));
-    setIsValidCampusIssue(true);
-    setIsReadyToSubmit(false);
-    setAttachedFiles([]);
-    setStagedImage(null);
-    setInputText("");
-    setShowQuickLocation(false);
-    setQuickBuilding(user?.building?.trim() || "");
-    setQuickFloor(user?.floor?.trim() || "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetSignal, user?.id, user?.name]);
-
-  // Reflect updated profile building/floor defaults cleanly when no active turn is in progress
-  useEffect(() => {
-    setQuickBuilding(user?.building?.trim() || "");
-    setQuickFloor(user?.floor?.trim() || "");
-    if (hasStartedChatRef.current) return;
-    setDraft(getProfileLocationDraft(user));
-    setAuthMessages((prev) => {
-      if (prev.length !== 1 || prev[0]?.id !== "auth-welcome") return prev;
-      return getInitialAuthMessages(user);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.building, user?.floor]);
-
   // Auto-scroll smoothly on new messages, loading indicator, or TicketReadyCard
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [
     publicMessages.length,
-    authMessages.length,
+    visibleAuthMessages.length,
     aiMutation.isPending,
     isReadyToSubmit,
   ]);
@@ -359,12 +349,12 @@ export default function AiChatWindow({
     const trimmed = (explicitText ?? inputText).trim();
     const currentTurnImage =
       explicitImage !== undefined ? explicitImage : stagedImage;
-    const effectiveDraft = draftOverride ?? draft;
+    const effectiveDraft = draftOverride ?? effectiveIdleDraft;
 
     if ((!trimmed && !currentTurnImage) || aiMutation.isPending) return;
 
-    hasStartedChatRef.current = true;
-    const historyToSend: IAiChatMessage[] = authMessages
+    setHasStartedChat(true);
+    const historyToSend: IAiChatMessage[] = visibleAuthMessages
       .slice(turnHistoryStartIdx)
       .filter((msg) => !msg.createdTicketCode)
       .map((msg) => ({
@@ -437,7 +427,7 @@ export default function AiChatWindow({
 
   const handlePresetSelect = (preset: QuickIssuePreset) => {
     const nextDraft: Partial<IAiTicketDraft> = {
-      ...draft,
+      ...effectiveIdleDraft,
       category: preset.category,
       priority: preset.priority,
     };
@@ -465,12 +455,12 @@ export default function AiChatWindow({
       createdTicketCode: ticket.ticketCode,
     };
 
-    const nextMessages = [...authMessages, confirmationMessage];
+    const nextMessages = [...visibleAuthMessages, confirmationMessage];
     setAuthMessages(nextMessages);
     setTurnHistoryStartIdx(nextMessages.length);
 
     // Restore profile defaults so the user can smoothly report another issue
-    hasStartedChatRef.current = false;
+    setHasStartedChat(false);
     setDraft(getProfileLocationDraft(user));
     setIsValidCampusIssue(true);
     setIsReadyToSubmit(false);
@@ -490,15 +480,13 @@ export default function AiChatWindow({
         building: cleanBuilding,
         floor: cleanFloor,
       });
-      setDraft((prev) => {
-        const next = {
-          ...prev,
-          building: cleanBuilding,
-          floor: cleanFloor,
-        };
-        setIsReadyToSubmit(isFullDraft(next));
-        return next;
-      });
+      const next = {
+        ...effectiveIdleDraft,
+        building: cleanBuilding,
+        floor: cleanFloor,
+      };
+      setDraft(next);
+      setIsReadyToSubmit(isFullDraft(next));
       setShowQuickLocation(false);
     } catch {
       // Mutation toast handles error feedback
@@ -541,11 +529,10 @@ export default function AiChatWindow({
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-xs"
-                    : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-                }`}
+                className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${msg.role === "user"
+                  ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-xs"
+                  : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                  }`}
               >
                 {msg.role === "assistant" && (
                   <div className="flex items-center gap-1.5 mb-1">
@@ -622,32 +609,35 @@ export default function AiChatWindow({
     {
       label: "Issue",
       icon: FileText,
-      done: Boolean(draft.title?.trim() && draft.description?.trim()),
+      done: Boolean(
+        effectiveIdleDraft.title?.trim() &&
+          effectiveIdleDraft.description?.trim()
+      ),
     },
     {
       label: "Category",
       icon: Tag,
       done: Boolean(
         isValidCampusIssue &&
-        draft.title?.trim() &&
-        draft.category &&
-        draft.priority
+        effectiveIdleDraft.title?.trim() &&
+        effectiveIdleDraft.category &&
+        effectiveIdleDraft.priority
       ),
     },
     {
       label: "Location",
       icon: MapPin,
       done: Boolean(
-        draft.building?.trim() &&
-        draft.floor?.trim() &&
-        draft.roomNumber?.trim()
+        effectiveIdleDraft.building?.trim() &&
+        effectiveIdleDraft.floor?.trim() &&
+        effectiveIdleDraft.roomNumber?.trim()
       ),
     },
   ];
   const completedCount = progressSteps.filter((step) => step.done).length;
   const progressPercent = (completedCount / progressSteps.length) * 100;
   const showStarterChips =
-    authMessages.length <= 1 && !aiMutation.isPending && !isReadyToSubmit;
+    visibleAuthMessages.length <= 1 && !aiMutation.isPending && !isReadyToSubmit;
 
   return (
     <div
@@ -688,18 +678,16 @@ export default function AiChatWindow({
               return (
                 <div key={step.label} className="flex flex-col items-center gap-1">
                   <span
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold border transition-all duration-300 ${
-                      step.done
-                        ? "bg-emerald-600 border-emerald-600 text-white"
-                        : "bg-white border-slate-300 text-slate-500"
-                    }`}
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold border transition-all duration-300 ${step.done
+                      ? "bg-emerald-600 border-emerald-600 text-white"
+                      : "bg-white border-slate-300 text-slate-500"
+                      }`}
                   >
                     {step.done ? <Check size={11} /> : <StepIcon size={11} strokeWidth={1.75} />}
                   </span>
                   <span
-                    className={`text-[10px] font-bold tracking-tight ${
-                      step.done ? "text-emerald-700" : "text-slate-500"
-                    }`}
+                    className={`text-[10px] font-bold tracking-tight ${step.done ? "text-emerald-700" : "text-slate-500"
+                      }`}
                   >
                     {step.label}
                   </span>
@@ -717,25 +705,25 @@ export default function AiChatWindow({
               <div className="flex items-center gap-1 min-w-0 truncate">
                 <span
                   className={`px-1.5 py-0.5 rounded-md font-bold truncate ${
-                    draft.building?.trim()
+                    effectiveIdleDraft.building?.trim()
                       ? "bg-blue-50 text-[#1E3A8A] border border-blue-200/75"
                       : "bg-white text-slate-400 border border-dashed border-slate-300"
                   }`}
                 >
-                  {draft.building?.trim() || "Building?"}
+                  {effectiveIdleDraft.building?.trim() || "Building?"}
                 </span>
                 <span
                   className={`px-1.5 py-0.5 rounded-md font-bold truncate ${
-                    draft.floor?.trim()
+                    effectiveIdleDraft.floor?.trim()
                       ? "bg-[#FDF8EC] text-[#8A6518] border border-[#EBD8A7]"
                       : "bg-white text-slate-400 border border-dashed border-slate-300"
                   }`}
                 >
-                  {draft.floor?.trim() || "Floor?"}
+                  {effectiveIdleDraft.floor?.trim() || "Floor?"}
                 </span>
-                {draft.roomNumber?.trim() && (
+                {effectiveIdleDraft.roomNumber?.trim() && (
                   <span className="px-1.5 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 truncate">
-                    {draft.roomNumber}
+                    {effectiveIdleDraft.roomNumber}
                   </span>
                 )}
               </div>
@@ -744,7 +732,13 @@ export default function AiChatWindow({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setShowQuickLocation((prev) => !prev)}
+                onClick={() => {
+                  if (!showQuickLocation) {
+                    setQuickBuilding(user?.building?.trim() || "");
+                    setQuickFloor(user?.floor?.trim() || "");
+                  }
+                  setShowQuickLocation((prev) => !prev);
+                }}
                 className="px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[10px] font-extrabold text-[#1E3A8A] border border-blue-200/75 transition cursor-pointer"
               >
                 {showQuickLocation
@@ -799,17 +793,16 @@ export default function AiChatWindow({
 
       {/* Scrollable Chat Thread */}
       <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3.5">
-        {authMessages.map((msg) => (
+        {visibleAuthMessages.map((msg) => (
           <div
             key={msg.id}
             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[87%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${
-                msg.role === "user"
-                  ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-[0_6px_18px_-8px_rgba(30,58,138,0.45)]"
-                  : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-              }`}
+              className={`max-w-[87%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed ${msg.role === "user"
+                ? "bg-gradient-to-br from-[#1E40AF] to-[#1E3A8A] text-white rounded-br-sm shadow-[0_6px_18px_-8px_rgba(30,58,138,0.45)]"
+                : "bg-white border border-slate-200/85 text-slate-700 rounded-bl-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                }`}
             >
               {msg.role === "assistant" && (
                 <div className="flex items-center gap-1.5 mb-1">
@@ -907,9 +900,9 @@ export default function AiChatWindow({
           </div>
         )}
 
-        {isReadyToSubmit && isFullDraft(draft) && !aiMutation.isPending && (
+        {isReadyToSubmit && isFullDraft(effectiveIdleDraft) && !aiMutation.isPending && (
           <TicketReadyCard
-            draft={draft}
+            draft={effectiveIdleDraft}
             attachedFiles={attachedFiles}
             onDraftChange={handleDraftChange}
             onTicketCreated={handleTicketCreated}
@@ -1013,7 +1006,8 @@ export default function AiChatWindow({
             onPaste={handlePaste}
             disabled={aiMutation.isPending}
             placeholder={
-              draft.building?.trim() && draft.floor?.trim()
+              effectiveIdleDraft.building?.trim() &&
+              effectiveIdleDraft.floor?.trim()
                 ? "Type room # or paste photo..."
                 : "Describe issue, drop photo, or type room..."
             }

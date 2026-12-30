@@ -11,6 +11,18 @@ import {
 } from "./volunteer.validation";
 
 const applyForStaff = async (userId: string, payload: IApplyVolunteerPayload) => {
+  const applicant = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  if (applicant && applicant.role !== Role.USER) {
+    throw new AppError(
+      status.BAD_REQUEST,
+      "You already have Campus Support Staff access"
+    );
+  }
+
   const existingPending = await prisma.staffApplication.findFirst({
     where: {
       userId,

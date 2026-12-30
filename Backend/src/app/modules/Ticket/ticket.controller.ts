@@ -138,6 +138,22 @@ const verifyTicket = cashAsync(async (req: Request, res: Response) => {
     });
 });
 
+const updateTicketCreditHours = cashAsync(async (req: Request, res: Response) => {
+    const ticketId = String(req.params.id);
+    const result = await TicketServices.updateTicketCreditHours(
+        ticketId,
+        req.body,
+        req.user!.userId,
+    );
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Ticket credit hours updated successfully",
+        data: result,
+    });
+});
+
 export const TicketControllers = {
     createTicket,
     getPublicTickets,
@@ -148,4 +164,5 @@ export const TicketControllers = {
     assignTicket,
     updateTicketStatus,
     verifyTicket,
+    updateTicketCreditHours,
 };

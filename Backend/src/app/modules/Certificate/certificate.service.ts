@@ -17,33 +17,50 @@ const CERTIFICATE_TIER_ORDER: CertificateTier[] = [
 ];
 
 const getVerifiedCreditStats = async (userId: string) => {
-  const aggregate = await prisma.ticket.aggregate({
-    where: {
-      assignedStaffId: userId,
-      status: TicketStatus.CLOSED,
-    },
-    _sum: {
-      creditHours: true,
-    },
-    _count: {
-      id: true,
-    },
-  });
+  const [closedAggregate, pendingAggregate] = await Promise.all([
+    prisma.ticket.aggregate({
+      where: {
+        assignedStaffId: userId,
+        status: TicketStatus.CLOSED,
+      },
+      _sum: {
+        creditHours: true,
+      },
+      _count: {
+        id: true,
+      },
+    }),
+    prisma.ticket.aggregate({
+      where: {
+        assignedStaffId: userId,
+        status: TicketStatus.RESOLVED,
+      },
+      _sum: {
+        creditHours: true,
+      },
+      _count: {
+        id: true,
+      },
+    }),
+  ]);
 
   return {
-    totalHours: Number((aggregate._sum.creditHours ?? 0).toFixed(2)),
-    ticketsResolved: aggregate._count.id,
+    totalHours: Number((closedAggregate._sum.creditHours ?? 0).toFixed(2)),
+    ticketsResolved: closedAggregate._count.id,
+    pendingHours: Number((pendingAggregate._sum.creditHours ?? 0).toFixed(2)),
+    pendingTicketsCount: pendingAggregate._count.id,
   };
 };
 
 const getMyProgress = async (userId: string) => {
-  const [{ totalHours, ticketsResolved }, certificates] = await Promise.all([
-    getVerifiedCreditStats(userId),
-    prisma.certificate.findMany({
-      where: { userId },
-      orderBy: { issuedAt: "asc" },
-    }),
-  ]);
+  const [{ totalHours, ticketsResolved, pendingHours, pendingTicketsCount }, certificates] =
+    await Promise.all([
+      getVerifiedCreditStats(userId),
+      prisma.certificate.findMany({
+        where: { userId },
+        orderBy: { issuedAt: "asc" },
+      }),
+    ]);
 
   const tiers = CERTIFICATE_TIER_ORDER.map((tier) => {
     const requiredHours = CERTIFICATE_TIER_THRESHOLDS[tier];
@@ -61,6 +78,8 @@ const getMyProgress = async (userId: string) => {
   return {
     totalHours,
     ticketsResolved,
+    pendingHours,
+    pendingTicketsCount,
     tiers,
     certificates,
   };

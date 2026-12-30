@@ -5,7 +5,8 @@ interface CtaBannerProps {
   variant?: "ink" | "gradient";
 }
 
-export default function CtaBanner({ variant: _variant = "ink" }: CtaBannerProps) {
+export default function CtaBanner({ variant = "ink" }: CtaBannerProps) {
+  void variant;
   return (
     <section id="contact" className="px-4 md:px-8 max-w-7xl mx-auto pb-24">
       <ScrollReveal>

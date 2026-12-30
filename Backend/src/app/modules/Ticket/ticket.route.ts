@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.post(
     "/",
-    middleware(Role.USER, Role.ADMIN),
+    middleware(Role.USER, Role.STAFF, Role.ADMIN),
     validateRequest(TicketValidation.createTicketSchema),
     TicketControllers.createTicket,
 );
@@ -48,9 +48,16 @@ router.patch(
 
 router.patch(
     "/:id/verify",
-    middleware(Role.USER),
+    middleware(Role.USER, Role.STAFF, Role.ADMIN),
     validateRequest(TicketValidation.verifyTicketSchema),
     TicketControllers.verifyTicket,
+);
+
+router.patch(
+    "/:id/credit-hours",
+    middleware(Role.ADMIN),
+    validateRequest(TicketValidation.updateCreditHoursSchema),
+    TicketControllers.updateTicketCreditHours,
 );
 
 export const TicketRoutes = router;

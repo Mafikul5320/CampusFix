@@ -354,30 +354,43 @@ var resolveAuthenticatedUser = async (req) => {
   const authHeader = req.headers.authorization;
   const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : void 0;
   const token = bearerToken || req.cookies?.accessToken;
+  let candidateUserId = null;
   if (token) {
     const decoded = await verifyToken(token);
-    if (decoded) {
-      return {
-        userId: decoded.userId,
-        email: decoded.email,
-        role: decoded.role
-      };
+    if (decoded?.userId) {
+      candidateUserId = decoded.userId;
     }
   }
-  const session = await auth.api.getSession({
-    headers: fromNodeHeaders(req.headers)
-  });
-  if (!session?.user) {
+  if (!candidateUserId) {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers)
+    });
+    if (session?.user?.id) {
+      candidateUserId = session.user.id;
+    }
+  }
+  if (!candidateUserId) {
     return null;
   }
-  const sessionUser = session.user;
-  if (sessionUser.isActive === false) {
+  const dbUser = await prisma.user.findUnique({
+    where: { id: candidateUserId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      isActive: true
+    }
+  });
+  if (!dbUser) {
+    return null;
+  }
+  if (!dbUser.isActive) {
     throw new AppError_default(status2.FORBIDDEN, "Your account has been deactivated");
   }
   return {
-    userId: sessionUser.id,
-    email: sessionUser.email,
-    role: sessionUser.role || Role.USER
+    userId: dbUser.id,
+    email: dbUser.email,
+    role: dbUser.role || Role.USER
   };
 };
 var middleware = (...roles) => {
@@ -1143,25 +1156,41 @@ var CERTIFICATE_TIER_ORDER = [
   CertificateTier.GOLD
 ];
 var getVerifiedCreditStats = async (userId) => {
-  const aggregate = await prisma.ticket.aggregate({
-    where: {
-      assignedStaffId: userId,
-      status: TicketStatus.CLOSED
-    },
-    _sum: {
-      creditHours: true
-    },
-    _count: {
-      id: true
-    }
-  });
+  const [closedAggregate, pendingAggregate] = await Promise.all([
+    prisma.ticket.aggregate({
+      where: {
+        assignedStaffId: userId,
+        status: TicketStatus.CLOSED
+      },
+      _sum: {
+        creditHours: true
+      },
+      _count: {
+        id: true
+      }
+    }),
+    prisma.ticket.aggregate({
+      where: {
+        assignedStaffId: userId,
+        status: TicketStatus.RESOLVED
+      },
+      _sum: {
+        creditHours: true
+      },
+      _count: {
+        id: true
+      }
+    })
+  ]);
   return {
-    totalHours: Number((aggregate._sum.creditHours ?? 0).toFixed(2)),
-    ticketsResolved: aggregate._count.id
+    totalHours: Number((closedAggregate._sum.creditHours ?? 0).toFixed(2)),
+    ticketsResolved: closedAggregate._count.id,
+    pendingHours: Number((pendingAggregate._sum.creditHours ?? 0).toFixed(2)),
+    pendingTicketsCount: pendingAggregate._count.id
   };
 };
 var getMyProgress = async (userId) => {
-  const [{ totalHours, ticketsResolved }, certificates] = await Promise.all([
+  const [{ totalHours, ticketsResolved, pendingHours, pendingTicketsCount }, certificates] = await Promise.all([
     getVerifiedCreditStats(userId),
     prisma.certificate.findMany({
       where: { userId },
@@ -1182,6 +1211,8 @@ var getMyProgress = async (userId) => {
   return {
     totalHours,
     ticketsResolved,
+    pendingHours,
+    pendingTicketsCount,
     tiers,
     certificates
   };
@@ -1323,7 +1354,7 @@ router3.get(
 );
 router3.post(
   "/claim",
-  middleware(Role.STAFF),
+  middleware(Role.STAFF, Role.ADMIN),
   validateRequest(CertificateValidation.claimCertificateSchema),
   CertificateControllers.claimCertificate
 );
@@ -1482,7 +1513,8 @@ var EXCLUDED_QUERY_KEYS = /* @__PURE__ */ new Set([
   "sortBy",
   "sortOrder",
   "fields",
-  "include"
+  "include",
+  "scope"
 ]);
 var RANGE_OPERATORS = /* @__PURE__ */ new Set([
   "lt",
@@ -1531,8 +1563,7 @@ var QueryBuilder = class {
       const searchConditions = searchableFields.map(
         (field) => this.buildNestedCondition(field, stringFilter)
       );
-      this.query.where.OR = searchConditions;
-      this.countQuery.where.OR = searchConditions;
+      this.where({ OR: searchConditions });
     }
     return this;
   }
@@ -1620,15 +1651,27 @@ var QueryBuilder = class {
   }
   where(condition) {
     const cond = condition;
-    this.query.where = this.deepMerge(
+    this.query.where = this.mergeWhereConditions(
       this.query.where,
       cond
     );
-    this.countQuery.where = this.deepMerge(
+    this.countQuery.where = this.mergeWhereConditions(
       this.countQuery.where,
       cond
     );
     return this;
+  }
+  mergeWhereConditions(target, source) {
+    if (target.OR && source.OR) {
+      const existingAnd = Array.isArray(target.AND) ? [...target.AND] : target.AND ? [target.AND] : [];
+      const { OR: _sourceOr, ...restSource } = source;
+      const merged = this.deepMerge(target, restSource);
+      return {
+        ...merged,
+        AND: [...existingAnd, { OR: source.OR }]
+      };
+    }
+    return this.deepMerge(target, source);
   }
   async execute() {
     const [total, data] = await Promise.all([
@@ -1923,7 +1966,16 @@ var getTickets = async (query, user) => {
   if (user.role === Role.USER) {
     roleFilter.reporterId = user.userId;
   } else if (user.role === Role.STAFF) {
-    roleFilter.assignedStaffId = user.userId;
+    if (query.scope === "reported") {
+      roleFilter.reporterId = user.userId;
+    } else if (query.scope === "all") {
+      roleFilter.OR = [
+        { assignedStaffId: user.userId },
+        { reporterId: user.userId }
+      ];
+    } else {
+      roleFilter.assignedStaffId = user.userId;
+    }
   }
   return executeTicketListQuery(query, roleFilter, safeUserSelect);
 };
@@ -1965,6 +2017,7 @@ var assignTicket = async (ticketId, payload, adminId) => {
   if (!staff || staff.role !== Role.STAFF || !staff.isActive) {
     throw new AppError_default(status15.BAD_REQUEST, "Invalid or inactive staff member");
   }
+  const nextCreditHours = payload.creditHours !== void 0 ? payload.creditHours : payload.priority && payload.priority !== ticket.priority && ticket.creditHours === getCreditHoursByPriority(ticket.priority) ? getCreditHoursByPriority(payload.priority) : void 0;
   return prisma.$transaction(async (tx) => {
     const updatedTicket = await tx.ticket.update({
       where: { id: ticketId },
@@ -1972,10 +2025,8 @@ var assignTicket = async (ticketId, payload, adminId) => {
         assignedStaffId: staff.id,
         assignedAt: /* @__PURE__ */ new Date(),
         status: TicketStatus.ASSIGNED,
-        ...payload.priority && {
-          priority: payload.priority,
-          creditHours: getCreditHoursByPriority(payload.priority)
-        }
+        ...payload.priority && { priority: payload.priority },
+        ...nextCreditHours !== void 0 && { creditHours: nextCreditHours }
       },
       include: {
         reporter: { select: safeUserSelect },
@@ -2085,6 +2136,34 @@ var verifyTicket = async (ticketId, payload, userId) => {
     return updatedTicket;
   });
 };
+var updateTicketCreditHours = async (ticketId, payload, adminId) => {
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  if (!ticket) {
+    throw new AppError_default(status15.NOT_FOUND, "Ticket not found");
+  }
+  return prisma.$transaction(async (tx) => {
+    const updatedTicket = await tx.ticket.update({
+      where: { id: ticketId },
+      data: {
+        creditHours: payload.creditHours
+      },
+      include: {
+        reporter: { select: safeUserSelect },
+        assignedStaff: { select: safeUserSelect }
+      }
+    });
+    await tx.ticketHistory.create({
+      data: {
+        ticketId,
+        changedById: adminId,
+        oldStatus: ticket.status,
+        newStatus: ticket.status,
+        note: payload.note || `Credit hours updated from ${ticket.creditHours}h to ${payload.creditHours}h`
+      }
+    });
+    return updatedTicket;
+  });
+};
 var TicketServices = {
   createTicket,
   getPublicTickets,
@@ -2094,7 +2173,8 @@ var TicketServices = {
   getTicketById,
   assignTicket,
   updateTicketStatus,
-  verifyTicket
+  verifyTicket,
+  updateTicketCreditHours
 };
 
 // src/app/modules/Ticket/ticket.validation.ts
@@ -2126,12 +2206,18 @@ var listTicketsQuerySchema = z5.object({
   sortOrder: z5.enum(["asc", "desc"]).optional(),
   fields: z5.string().trim().min(1).optional(),
   include: z5.string().trim().min(1).optional(),
+  scope: z5.enum(["assigned", "reported", "all"]).optional(),
   page: z5.coerce.number().int().min(1).default(1),
   limit: z5.coerce.number().int().min(1).max(100).default(10)
 });
 var assignTicketSchema = z5.object({
   staffId: z5.string().trim().min(1, "Staff ID is required"),
   priority: z5.enum(Priority).optional(),
+  creditHours: z5.coerce.number().min(0.5, "Credit hours must be at least 0.5").max(500, "Credit hours cannot exceed 500").optional(),
+  note: z5.string().trim().min(1).optional()
+});
+var updateCreditHoursSchema = z5.object({
+  creditHours: z5.coerce.number().min(0.5, "Credit hours must be at least 0.5").max(500, "Credit hours cannot exceed 500"),
   note: z5.string().trim().min(1).optional()
 });
 var updateTicketStatusSchema = z5.object({
@@ -2166,7 +2252,8 @@ var TicketValidation = {
   listTicketsQuerySchema,
   assignTicketSchema,
   updateTicketStatusSchema,
-  verifyTicketSchema
+  verifyTicketSchema,
+  updateCreditHoursSchema
 };
 
 // src/app/modules/Ticket/ticket.controller.ts
@@ -2280,6 +2367,20 @@ var verifyTicket2 = cashAsync(async (req, res) => {
     data: result
   });
 });
+var updateTicketCreditHours2 = cashAsync(async (req, res) => {
+  const ticketId = String(req.params.id);
+  const result = await TicketServices.updateTicketCreditHours(
+    ticketId,
+    req.body,
+    req.user.userId
+  );
+  sendResponse(res, {
+    httpStatusCode: status16.OK,
+    success: true,
+    message: "Ticket credit hours updated successfully",
+    data: result
+  });
+});
 var TicketControllers = {
   createTicket: createTicket2,
   getPublicTickets: getPublicTickets2,
@@ -2289,14 +2390,15 @@ var TicketControllers = {
   getTicketById: getTicketById2,
   assignTicket: assignTicket2,
   updateTicketStatus: updateTicketStatus2,
-  verifyTicket: verifyTicket2
+  verifyTicket: verifyTicket2,
+  updateTicketCreditHours: updateTicketCreditHours2
 };
 
 // src/app/modules/Ticket/ticket.route.ts
 var router5 = express5.Router();
 router5.post(
   "/",
-  middleware(Role.USER, Role.ADMIN),
+  middleware(Role.USER, Role.STAFF, Role.ADMIN),
   validateRequest(TicketValidation.createTicketSchema),
   TicketControllers.createTicket
 );
@@ -2327,9 +2429,15 @@ router5.patch(
 );
 router5.patch(
   "/:id/verify",
-  middleware(Role.USER),
+  middleware(Role.USER, Role.STAFF, Role.ADMIN),
   validateRequest(TicketValidation.verifyTicketSchema),
   TicketControllers.verifyTicket
+);
+router5.patch(
+  "/:id/credit-hours",
+  middleware(Role.ADMIN),
+  validateRequest(TicketValidation.updateCreditHoursSchema),
+  TicketControllers.updateTicketCreditHours
 );
 var TicketRoutes = router5;
 
@@ -2716,6 +2824,16 @@ import status22 from "http-status";
 // src/app/modules/Volunteer/volunteer.service.ts
 import status21 from "http-status";
 var applyForStaff = async (userId, payload) => {
+  const applicant = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true }
+  });
+  if (applicant && applicant.role !== Role.USER) {
+    throw new AppError_default(
+      status21.BAD_REQUEST,
+      "You already have Campus Support Staff access"
+    );
+  }
   const existingPending = await prisma.staffApplication.findFirst({
     where: {
       userId,
@@ -2923,13 +3041,13 @@ var VolunteerControllers = {
 var router8 = express8.Router();
 router8.post(
   "/apply",
-  middleware(Role.USER),
+  middleware(Role.USER, Role.STAFF),
   validateRequest(VolunteerValidation.applyVolunteerSchema),
   VolunteerControllers.applyForStaff
 );
 router8.get(
   "/my-application",
-  middleware(Role.USER, Role.STAFF),
+  middleware(Role.USER, Role.STAFF, Role.ADMIN),
   VolunteerControllers.getMyApplication
 );
 router8.get(

@@ -13,6 +13,7 @@ import {
   ITicketsMeta,
   ITicketsQueryParams,
   ITicketsResponse,
+  IUpdateCreditHoursPayload,
   IUpdateTicketStatusPayload,
   IVerifyTicketPayload,
 } from "@/types/ticket";
@@ -72,6 +73,7 @@ export const ticketClientService = {
       status: params.status,
       priority: params.priority,
       category: params.category,
+      scope: params.scope,
       search: params.search?.trim() || undefined,
       page: params.page ?? 1,
       limit: params.limit ?? 20,
@@ -153,6 +155,21 @@ export const ticketClientService = {
         body: JSON.stringify(payload),
       },
       "Failed to process ticket verification"
+    );
+    return res.data;
+  },
+
+  async updateCreditHours(
+    id: string,
+    payload: IUpdateCreditHoursPayload
+  ): Promise<ITicket> {
+    const res = await apiRequest<ITicket>(
+      `/api/v1/tickets/${id}/credit-hours`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+      "Failed to update ticket credit hours"
     );
     return res.data;
   },

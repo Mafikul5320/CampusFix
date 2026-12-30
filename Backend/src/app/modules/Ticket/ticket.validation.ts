@@ -38,6 +38,7 @@ const listTicketsQuerySchema = z.object({
     sortOrder: z.enum(["asc", "desc"]).optional(),
     fields: z.string().trim().min(1).optional(),
     include: z.string().trim().min(1).optional(),
+    scope: z.enum(["assigned", "reported", "all"]).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(10),
 });
@@ -45,6 +46,12 @@ const listTicketsQuerySchema = z.object({
 const assignTicketSchema = z.object({
     staffId: z.string().trim().min(1, "Staff ID is required"),
     priority: z.enum(Priority).optional(),
+    creditHours: z.coerce.number().min(0.5, "Credit hours must be at least 0.5").max(500, "Credit hours cannot exceed 500").optional(),
+    note: z.string().trim().min(1).optional(),
+});
+
+const updateCreditHoursSchema = z.object({
+    creditHours: z.coerce.number().min(0.5, "Credit hours must be at least 0.5").max(500, "Credit hours cannot exceed 500"),
     note: z.string().trim().min(1).optional(),
 });
 
@@ -88,6 +95,7 @@ export type IListTicketsQuery = z.infer<typeof listTicketsQuerySchema>;
 export type IAssignTicketPayload = z.infer<typeof assignTicketSchema>;
 export type IUpdateTicketStatusPayload = z.infer<typeof updateTicketStatusSchema>;
 export type IVerifyTicketPayload = z.infer<typeof verifyTicketSchema>;
+export type IUpdateCreditHoursPayload = z.infer<typeof updateCreditHoursSchema>;
 
 export const TicketValidation = {
     createTicketSchema,
@@ -95,4 +103,5 @@ export const TicketValidation = {
     assignTicketSchema,
     updateTicketStatusSchema,
     verifyTicketSchema,
+    updateCreditHoursSchema,
 };

@@ -32,6 +32,8 @@ export interface ICertificateTierProgress {
 export interface ICertificateProgress {
   totalHours: number;
   ticketsResolved: number;
+  pendingHours?: number;
+  pendingTicketsCount?: number;
   tiers: ICertificateTierProgress[];
   certificates: ICertificate[];
 }

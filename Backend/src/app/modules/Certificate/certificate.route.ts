@@ -15,7 +15,7 @@ router.get(
 
 router.post(
   "/claim",
-  middleware(Role.STAFF),
+  middleware(Role.STAFF, Role.ADMIN),
   validateRequest(CertificateValidation.claimCertificateSchema),
   CertificateControllers.claimCertificate
 );
